@@ -1,0 +1,7 @@
+name = GB Operator
+mode = takeover
+favorite = yes
+confirm = no
+wait = pgroup
+# If the screen doesn't hand over properly, try tty = yes (see README: needs a udev rule)
+tty = no

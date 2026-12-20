@@ -1,0 +1,121 @@
+# GB Operator for 240-MP
+
+I wanted to play my actual Game Boy carts on my CRT through [240-MP](https://github.com/anthonycaccese/240-MP), so I made this. You put a cart in your [Epilogue GB Operator](https://www.epilogue.co/), pick **GB Operator** from 240-MP's main menu, and the game starts in RetroArch. Quit RetroArch and you're back in 240-MP.
+
+It's a takeover script for 240-MP's [Scripts module](https://github.com/anthonycaccese/240-MP/wiki/Module%3A-Scripts). I'm assuming you already have 240-MP running on your TV. The 240-MP wiki covers that part.
+
+My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to a Sony KV-1380R, GB Operator on USB.
+
+## How it works
+
+1. It uses [Throwback](https://github.com/nathankellenicki/throwback) to dump the cart to a temp folder.
+2. It checks the cart header to tell Game Boy / Game Boy Color from GBA.
+3. If the cart has a save, it copies it to `saves/backups/` first, every time.
+4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
+5. When you quit, if the save changed, the new one goes in `saves/pending/`. Nothing gets written back to the cart unless you turn that on.
+
+A cart takes about 5 seconds to boot, or about 10 if it has a save.
+
+## What you need
+
+- 240-MP on a Raspberry Pi.
+- An Epilogue GB Operator plugged into the Pi over USB.
+- [Throwback](https://github.com/nathankellenicki/throwback), a command line tool for the GB Operator by Nathan Kellenicki (it's an independent project, not from Epilogue). I'm on 2.1.0. To install it:
+  ```
+  curl -fsSL https://raw.githubusercontent.com/nathankellenicki/throwback/main/scripts/install.sh | sh
+  ```
+- RetroArch and the mGBA core (I'm on RetroArch 1.20.0 and mGBA 0.10.5):
+  ```
+  sudo apt install retroarch libretro-mgba
+  ```
+
+You don't need a BIOS file.
+
+## Install
+
+All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
+
+```
+git clone https://github.com/Namssorg/240mp-gb-operator.git
+cd 240mp-gb-operator
+./install.sh
+```
+
+If you have an 8BitDo Micro in K mode, run `./install.sh --controls 8bitdo-micro-k-mode` instead.
+
+Then in 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
+
+The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. You can run the installer again to update. It keeps your settings and picture changes.
+
+## Controls
+
+I've only tested with two things:
+
+- An [Air Mouse Remote MX3 Pro](https://www.amazon.com/dp/B0FGJ9YFH9) (the 2.4 GHz kind with a USB dongle), using its keyboard.
+- An [8BitDo Micro](https://www.8bitdo.com/micro/) in K (keyboard) mode over Bluetooth.
+
+Other gamepads should work through RetroArch's normal controller setup, but I haven't tried any.
+
+**Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP, and F1 opens the RetroArch menu.
+
+**8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits back to 240-MP and **Select + Heart** opens the RetroArch menu.
+
+**Other gamepads:** RetroArch sets a lot of pads up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Set a quit combo too, under Settings > Input > Hotkeys. 240-MP can't stop a takeover script for you, so you need a way out. Save it with Main Menu > Configuration File > Save Current Configuration.
+
+## Picture
+
+I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (480i). Every CRT's overscan is a little different, so treat my numbers as a starting point.
+
+To adjust it, start a game, open the RetroArch menu, and tweak the custom aspect ratio size and position under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
+
+Game Boy games run in **Super Game Boy** mode with the border turned off, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
+
+GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
+
+## Settings
+
+These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
+
+- `WRITEBACK="no"`: set to `"yes"` to write a changed save back to the cart when you quit.
+- `AUDIO_DEVICE`: `"default:CARD=Headphones"` sends sound out the Pi's 3.5 mm jack (what you want with a composite A/V cable). The installer sets this for you if it sees composite output turned on. Leave it empty to use RetroArch's default.
+- `SAVES`: where the save backups go.
+- `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
+- `GBA_SHADER="no"` turns the GBA shader off.
+
+## Saves
+
+Your cart save never gets changed unless you set `WRITEBACK="yes"`.
+
+Every time you play, the cart's save is copied to `saves/backups/` before the game starts. If the save changed when you quit, the new one is kept in `saves/pending/`. With write-back on, it's only written to the cart if it's the same size as the original, otherwise it stays in `pending/`.
+
+I haven't tested write-back yet, so hang on to those backups.
+
+## Compared to Epilogue's Playback
+
+Playback also copies the game off the cart and runs it in mGBA, but it keeps the cart connected while you play, so things like real-time clocks and the Game Boy Camera actually work. This script only plays the dumped copy. Normal games play the same, but carts with extra hardware won't fully work.
+
+## Known limits
+
+- **Game Boy Camera:** I tested this one. The cart boots, but the camera view is just black, because there's no camera sensor in a ROM dump. Use Playback if you want the live camera.
+- **Clock carts** (Pokémon Gold/Silver/Crystal and similar): the clock won't track the cart, for the same reason. Not tested.
+- **Game Boy Color and GBA carts:** not tested through the Operator yet, since I don't have any. The GBA picture settings were tuned with ROM files in RetroArch.
+- **Rumble carts:** not tested.
+- **HDMI:** not tested, I only run composite.
+- **Write-back:** not tested yet (see Saves).
+
+What I have tested: Game Boy carts (Tetris and Super Mario Land 2), with both the remote and the Micro.
+
+## Troubleshooting
+
+- Something didn't work? Check `~/.local/share/240-MP/gb-operator/last-run.log`.
+- "No cartridge detected": reseat the cart. If the Pi still can't see the Operator, Epilogue's [Linux setup page](https://www.epilogue.co/support/getting-started/linux-setup) has a one-line command that fixes USB access.
+- Stuck in RetroArch with no way out: SSH in and run `pkill retroarch`.
+- The screen doesn't hand back to 240-MP properly: try `tty = yes` in `user_scripts/gb-operator.txt`. That needs the udev rule from the 240-MP Scripts wiki page.
+
+## Thanks
+
+To anthonycaccese for 240-MP, Nathan Kellenicki for Throwback, the mGBA and RetroArch folks, and Epilogue for the GB Operator.
+
+## License
+
+MIT
