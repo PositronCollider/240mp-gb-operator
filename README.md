@@ -95,7 +95,7 @@ There are two save modes, set with `SAVE_MODE` in `settings.conf`:
 
 **Pi mode (`"pi"`, the default).** The Pi keeps its own save for each game, and your cart is never written to. The first time you play a game, it starts from a copy of the cart's save. After that, you pick up where you left off on the Pi, and the cart keeps its own progress for when you play it on a real Game Boy.
 
-**Sync mode (`"sync"`).** Every time you play, it loads the save from the cart, and when you quit it writes your progress back to the cart. That way you can keep going on the Pi or on a Game Boy. It only writes if the new save is the same size as the cart's, so a weird save never gets written. Switching to sync mode means the cart's save wins, so any progress you only had on the Pi gets replaced (the old Pi save is kept in `history/`).
+**Sync mode (`"sync"`).** Every time you play, it loads the save from the cart, and when you quit it writes your progress back to the cart. That way you can keep going on the Pi or on a Game Boy. It only writes if the new save is the same size as the cart's, so a weird save never gets written. Writing takes a few seconds after you quit, while 240-MP still shows "Running...", so wait until you're back at the menu before you pull the cart. Switching to sync mode means the cart's save wins, so any progress you only had on the Pi gets replaced (the old Pi save is kept in `history/`).
 
 Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
 
