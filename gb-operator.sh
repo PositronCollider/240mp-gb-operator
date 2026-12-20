@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # GB Operator launcher for 240-MP
-# Dumps the cartridge in an Epilogue GB Operator, backs up its save, and plays it
-# in RetroArch (mGBA core). Quit RetroArch to return to 240-MP.
+# Dumps the cartridge in an Epilogue GB Operator and plays it in RetroArch (mGBA core).
+# Quit RetroArch to return to 240-MP.
 # https://github.com/Namssorg/240mp-gb-operator
 
 DATA="$HOME/.local/share/240-MP/gb-operator"
 
 # ---- Settings (override any of these in $DATA/settings.conf) ----------------
-SAVES="$DATA/saves"          # backups/ and pending/ are created inside
-WRITEBACK="no"               # "yes" writes changed saves back to the cartridge
+SAVE_MODE="pi"               # "pi": the Pi keeps its own save per game, the cart is never written
+                             # "sync": load the cart's save each time and write it back when you quit
+SAVES="$DATA/saves"          # games/, history/ and cart-backups/ are created inside
 AUDIO_DRIVER="alsa"          # works on Pi OS Lite; try "" (RetroArch default) on a desktop install
 AUDIO_DEVICE=""              # e.g. "default:CARD=Headphones" for the Pi's 3.5 mm jack; empty = RetroArch default
 THROWBACK=""                 # path to the throwback tool; empty = find it
@@ -20,7 +21,7 @@ GBA_SHADER="yes"             # use the bundled GBA shader preset if its shaders 
 LOG="$DATA/last-run.log"
 fail() { printf '\n  %s\n  Log: %s\n' "$1" "$LOG"; echo "FAIL: $1" >> "$LOG"; exit 1; }
 
-mkdir -p "$DATA" "$SAVES/backups" "$SAVES/pending"
+mkdir -p "$DATA" "$SAVES/games" "$SAVES/history" "$SAVES/cart-backups"
 : > "$LOG"
 
 [ -n "$THROWBACK" ] || THROWBACK="$(command -v throwback)"
@@ -46,13 +47,30 @@ printf '\n  Reading cartridge...\n'
 if [ "$(od -An -tx1 -j 260 -N 1 "$WORK/cart.rom" | tr -d ' \n')" = "ce" ]; then EXT=gbc; else EXT=gba; fi
 mv "$WORK/cart.rom" "$WORK/cart.$EXT"
 
+# Name this game's Pi save after its header title plus a short fingerprint of the ROM.
+if [ "$EXT" = gbc ]; then TOFF=308; TLEN=16; else TOFF=160; TLEN=12; fi
+TITLE="$(dd if="$WORK/cart.$EXT" bs=1 skip=$TOFF count=$TLEN 2>/dev/null | tr -c 'A-Za-z0-9' ' ' | tr -s ' ' | sed 's/^ //; s/ $//; s/ /_/g')"
+KEY="${TITLE:-game}-$(sha1sum "$WORK/cart.$EXT" | cut -c1-8)"
+PISAVE="$SAVES/games/$KEY.srm"
+echo "Game: $KEY ($EXT), save mode: $SAVE_MODE" >> "$LOG"
+
 mkdir -p "$WORK/saves"
-HAVE_SAVE=0
-if "$THROWBACK" read-save "$WORK/cart.sav" >> "$LOG" 2>&1 && [ -s "$WORK/cart.sav" ]; then
-  HAVE_SAVE=1
-  cp "$WORK/cart.sav" "$SAVES/backups/$TS.sav"      # untouched backup, every time
-  cp "$WORK/cart.sav" "$WORK/saves/cart.srm"
+read_cart_save() {   # copies the cart's save to $WORK/start.srm and to cart-backups/
+  if "$THROWBACK" read-save "$WORK/cart.sav" >> "$LOG" 2>&1 && [ -s "$WORK/cart.sav" ]; then
+    cp "$WORK/cart.sav" "$SAVES/cart-backups/$KEY-$TS.sav"
+    cp "$WORK/cart.sav" "$WORK/start.srm"
+  fi
+}
+if [ "$SAVE_MODE" = sync ]; then
+  read_cart_save
+elif [ -s "$PISAVE" ]; then
+  cp "$PISAVE" "$WORK/start.srm"
+  echo "Using the Pi's save: $PISAVE" >> "$LOG"
+else
+  read_cart_save      # first time on the Pi: start from a copy of the cart's save
+  [ -s "$WORK/start.srm" ] && echo "First time: starting from the cart's save" >> "$LOG"
 fi
+[ -s "$WORK/start.srm" ] && cp "$WORK/start.srm" "$WORK/saves/cart.srm"
 
 # Settings for this run, layered on top of $DATA/retroarch.cfg
 {
@@ -78,16 +96,22 @@ fi
 retroarch -f -L "$CORE" --config "$DATA/retroarch.cfg" --appendconfig "$WORK/append.cfg" \
   "${SHADER_ARG[@]}" "$WORK/cart.$EXT" >> "$LOG" 2>&1
 
-# After quitting: keep any changed save; write it to the cartridge only if enabled.
-if [ "$HAVE_SAVE" = 1 ] && [ -s "$WORK/saves/cart.srm" ] && ! cmp -s "$WORK/cart.sav" "$WORK/saves/cart.srm"; then
-  cp "$WORK/saves/cart.srm" "$SAVES/pending/$TS.srm"
-  echo "Changed save kept in $SAVES/pending/$TS.srm" >> "$LOG"
-  if [ "$WRITEBACK" = yes ]; then
-    if [ "$(stat -c %s "$WORK/cart.sav")" = "$(stat -c %s "$WORK/saves/cart.srm")" ]; then
-      cp "$WORK/saves/cart.srm" "$WORK/new.sav"
-      "$THROWBACK" write-save -y "$WORK/new.sav" >> "$LOG" 2>&1 || echo "write-save failed" >> "$LOG"
+# After quitting: keep the new save (and the previous one in history/).
+NEW="$WORK/saves/cart.srm"
+if [ -s "$NEW" ] && ! cmp -s "$NEW" "$WORK/start.srm" 2>/dev/null; then
+  [ -s "$PISAVE" ] && cp "$PISAVE" "$SAVES/history/$KEY-$TS-before.srm"
+  cp "$NEW" "$PISAVE"
+  echo "Saved progress to $PISAVE" >> "$LOG"
+  if [ "$SAVE_MODE" = sync ]; then
+    if [ -s "$WORK/cart.sav" ] && [ "$(stat -c %s "$WORK/cart.sav")" = "$(stat -c %s "$NEW")" ]; then
+      cp "$NEW" "$WORK/new.sav"
+      if "$THROWBACK" write-save -y "$WORK/new.sav" >> "$LOG" 2>&1; then
+        echo "Wrote the save back to the cartridge" >> "$LOG"
+      else
+        echo "write-save failed; the cart still has its old save" >> "$LOG"
+      fi
     else
-      echo "Save size changed; NOT written to the cartridge." >> "$LOG"
+      echo "Save size doesn't match the cart's; NOT written to the cartridge" >> "$LOG"
     fi
   fi
 fi

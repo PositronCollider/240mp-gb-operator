@@ -10,11 +10,11 @@ My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to
 
 1. It uses [Throwback](https://github.com/nathankellenicki/throwback) to dump the cart to a temp folder.
 2. It checks the cart header to tell Game Boy / Game Boy Color from GBA.
-3. If the cart has a save, it copies it to `saves/backups/` first, every time.
+3. It loads your save (see Saves below).
 4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
-5. When you quit, if the save changed, the new one goes in `saves/pending/`. Nothing gets written back to the cart unless you turn that on.
+5. When you quit, your progress is saved on the Pi. Nothing gets written back to the cart unless you turn that on.
 
-A cart takes about 5 seconds to boot, or about 10 if it has a save.
+A cart takes about 5 seconds to boot. The first time you play a game with a save, it takes about 10, because it also reads the cart's save.
 
 ## What you need
 
@@ -82,7 +82,7 @@ GBA games needed a little more help. They looked rough on my TV, so I added a li
 
 These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 
-- `WRITEBACK="no"`: set to `"yes"` to write a changed save back to the cart when you quit.
+- `SAVE_MODE="pi"`: where your progress lives. See Saves below.
 - `AUDIO_DEVICE`: `"default:CARD=Headphones"` sends sound out the Pi's 3.5 mm jack (what you want with a composite A/V cable). The installer sets this for you if it sees composite output turned on. Leave it empty to use RetroArch's default.
 - `AUDIO_DRIVER="alsa"`: what works on Pi OS Lite. If you run 240-MP on a full desktop install and get no sound, try `""` (RetroArch's default). I haven't tested that.
 - `SAVES`: where the save backups go.
@@ -91,11 +91,19 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 
 ## Saves
 
-Your cart save never gets changed unless you set `WRITEBACK="yes"`.
+There are two save modes, set with `SAVE_MODE` in `settings.conf`:
 
-Every time you play, the cart's save is copied to `saves/backups/` before the game starts. If the save changed when you quit, the new one is kept in `saves/pending/`. With write-back on, it's only written to the cart if it's the same size as the original, otherwise it stays in `pending/`.
+**Pi mode (`"pi"`, the default).** The Pi keeps its own save for each game, and your cart is never written to. The first time you play a game, it starts from a copy of the cart's save. After that, you pick up where you left off on the Pi, and the cart keeps its own progress for when you play it on a real Game Boy.
 
-I haven't tested write-back yet, so hang on to those backups.
+**Sync mode (`"sync"`).** Every time you play, it loads the save from the cart, and when you quit it writes your progress back to the cart. That way you can keep going on the Pi or on a Game Boy. It only writes if the new save is the same size as the cart's, so a weird save never gets written. Switching to sync mode means the cart's save wins, so any progress you only had on the Pi gets replaced (the old Pi save is kept in `history/`).
+
+Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
+
+- `games/`: the Pi's current save for each game, named after the game.
+- `history/`: the previous save every time it changes, just in case.
+- `cart-backups/`: a copy of the cart's save every time the script reads it.
+
+Sync mode writes to your actual cart, so keep an eye on those backups the first few times.
 
 ## Compared to Epilogue's Playback
 
@@ -108,9 +116,8 @@ Playback also copies the game off the cart and runs it in mGBA, but it keeps the
 - **Game Boy Color and GBA carts:** not tested through the Operator yet, since I don't have any. The GBA picture settings were tuned with ROM files in RetroArch.
 - **Rumble carts:** not tested.
 - **HDMI:** not tested, I only run composite.
-- **Write-back:** not tested yet (see Saves).
 
-What I have tested: Game Boy carts (Tetris and Super Mario Land 2) with the remote, the Micro and an Xbox controller, including the save backup and keeping a changed save in `pending/`.
+What I have tested: Game Boy carts (Tetris and Super Mario Land 2) with the remote, the Micro and an Xbox controller, including saves.
 
 ## Troubleshooting
 
