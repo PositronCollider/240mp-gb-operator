@@ -57,9 +57,9 @@ Other gamepads should work too, but I haven't tried any.
 
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
-**8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
+**8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP in one press, and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
 
-**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP too. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
+**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP in one press too. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
 
 There's also an old controls file for the Micro in K (keyboard) mode in `config/controls/`, from before I switched it to D mode. I'm not using or maintaining it anymore, but it's there if you want to play with it (`./install.sh --controls 8bitdo-micro-k-mode`).
 
