@@ -110,7 +110,7 @@ Playback also copies the game off the cart and runs it in mGBA, but it keeps the
 - **HDMI:** not tested, I only run composite.
 - **Write-back:** not tested yet (see Saves).
 
-What I have tested: Game Boy carts (Tetris and Super Mario Land 2), with both the remote and the Micro.
+What I have tested: Game Boy carts (Tetris and Super Mario Land 2) with the remote, the Micro and an Xbox controller, including the save backup and keeping a changed save in `pending/`.
 
 ## Troubleshooting
 
