@@ -56,7 +56,7 @@ I've only tested with two things:
 
 Other gamepads should work through RetroArch's normal controller setup, but I haven't tried any.
 
-**Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP, and F1 opens the RetroArch menu.
+**Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
 **8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits back to 240-MP and **Select + Heart** opens the RetroArch menu.
 
