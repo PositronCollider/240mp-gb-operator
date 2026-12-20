@@ -53,7 +53,7 @@ I've tested with:
 - An [8BitDo Micro](https://www.8bitdo.com/micro/) in D (gamepad) mode over Bluetooth.
 - An Xbox Wireless Controller plugged in with a USB cable.
 
-Other gamepads should work too, but I haven't tried any.
+Other gamepads should work too, but I haven't tried any. USB pads work as soon as you plug them in. Bluetooth pads need to be paired with the Pi once first (with `bluetoothctl`).
 
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
