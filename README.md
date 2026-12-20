@@ -41,8 +41,6 @@ cd 240mp-gb-operator
 ./install.sh
 ```
 
-If you have an 8BitDo Micro in K mode, run `./install.sh --controls 8bitdo-micro-k-mode` instead.
-
 Then in 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
 
 The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. You can run the installer again to update. It keeps your settings and picture changes.
@@ -52,16 +50,18 @@ The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (s
 I've tested with:
 
 - An [Air Mouse Remote MX3 Pro](https://www.amazon.com/dp/B0FGJ9YFH9) (the 2.4 GHz kind with a USB dongle), using its keyboard.
-- An [8BitDo Micro](https://www.8bitdo.com/micro/) in K (keyboard) mode over Bluetooth.
+- An [8BitDo Micro](https://www.8bitdo.com/micro/) in D (gamepad) mode over Bluetooth.
 - An Xbox Wireless Controller plugged in with a USB cable.
 
 Other gamepads should work too, but I haven't tried any.
 
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
-**8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits straight back to 240-MP (no confirm) and **Select + Heart** opens the RetroArch menu.
+**8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
 
-**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
+**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP too. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
+
+There's also an old controls file for the Micro in K (keyboard) mode in `config/controls/`, from before I switched it to D mode. I'm not using or maintaining it anymore, but it's there if you want to play with it (`./install.sh --controls 8bitdo-micro-k-mode`).
 
 **Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Start + Select should quit, since 240-MP can't stop a takeover script for you. If it doesn't, set a quit combo under Settings > Input > Hotkeys. Save it with Main Menu > Configuration File > Save Current Configuration.
 
