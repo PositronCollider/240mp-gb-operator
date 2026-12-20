@@ -62,6 +62,7 @@ fi
   printf 'system_directory = "%s"\n' "$DATA/system"
   printf 'screenshot_directory = "%s"\n' "$DATA/screenshots"
   printf 'input_remapping_directory = "%s"\n' "$DATA/config/remaps"
+  printf 'joypad_autoconfig_dir = "%s"\n' "$DATA/autoconfig"
   [ -n "$AUDIO_DRIVER" ] && printf 'audio_driver = "%s"\n' "$AUDIO_DRIVER"
   [ -n "$AUDIO_DEVICE" ] && printf 'audio_device = "%s"\n' "$AUDIO_DEVICE"
   [ -r "$DATA/controls.cfg" ] && cat "$DATA/controls.cfg"

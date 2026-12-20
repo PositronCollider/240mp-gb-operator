@@ -48,6 +48,11 @@ if [ ! -e "$DATA/settings.conf" ]; then
   } > "$DATA/settings.conf"
 fi
 
+# Controller profiles (RetroArch's joypad autoconfig collection, MIT), so common gamepads work.
+rm -rf "$DATA/autoconfig"; mkdir -p "$DATA/autoconfig"
+cp -R config/autoconfig/udev "$DATA/autoconfig/"
+say "Controller profiles: installed"
+
 # GBA shader: two public-domain libretro shaders, included in this package.
 mkdir -p "$DATA/shaders"
 cp config/shaders/*.glsl "$DATA/shaders/"

@@ -60,7 +60,7 @@ Other gamepads should work through RetroArch's normal controller setup, but I ha
 
 **8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits straight back to 240-MP (no confirm) and **Select + Heart** opens the RetroArch menu.
 
-**Other gamepads:** RetroArch sets a lot of pads up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Set a quit combo too, under Settings > Input > Hotkeys. 240-MP can't stop a takeover script for you, so you need a way out. Save it with Main Menu > Configuration File > Save Current Configuration.
+**Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Set a quit combo too, under Settings > Input > Hotkeys. 240-MP can't stop a takeover script for you, so you need a way out. Save it with Main Menu > Configuration File > Save Current Configuration.
 
 ## Picture
 
