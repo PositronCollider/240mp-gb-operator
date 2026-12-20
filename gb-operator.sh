@@ -9,6 +9,7 @@ DATA="$HOME/.local/share/240-MP/gb-operator"
 # ---- Settings (override any of these in $DATA/settings.conf) ----------------
 SAVES="$DATA/saves"          # backups/ and pending/ are created inside
 WRITEBACK="no"               # "yes" writes changed saves back to the cartridge
+AUDIO_DRIVER="alsa"          # works on Pi OS Lite; try "" (RetroArch default) on a desktop install
 AUDIO_DEVICE=""              # e.g. "default:CARD=Headphones" for the Pi's 3.5 mm jack; empty = RetroArch default
 THROWBACK=""                 # path to the throwback tool; empty = find it
 CORE=""                      # path to mgba_libretro.so; empty = find it
@@ -61,6 +62,7 @@ fi
   printf 'system_directory = "%s"\n' "$DATA/system"
   printf 'screenshot_directory = "%s"\n' "$DATA/screenshots"
   printf 'input_remapping_directory = "%s"\n' "$DATA/config/remaps"
+  [ -n "$AUDIO_DRIVER" ] && printf 'audio_driver = "%s"\n' "$AUDIO_DRIVER"
   [ -n "$AUDIO_DEVICE" ] && printf 'audio_device = "%s"\n' "$AUDIO_DEVICE"
   [ -r "$DATA/controls.cfg" ] && cat "$DATA/controls.cfg"
   [ "$EXT" = gba ] && [ -r "$DATA/gba.cfg" ] && cat "$DATA/gba.cfg"

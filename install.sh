@@ -39,6 +39,7 @@ if [ ! -e "$DATA/settings.conf" ]; then
   {
     echo "# GB Operator settings. See README. Lines starting with # are ignored."
     echo "WRITEBACK=\"no\""
+    echo "AUDIO_DRIVER=\"alsa\""
     if grep -qs '^[[:space:]]*enable_tvout=1' /boot/firmware/config.txt /boot/config.txt; then
       echo "AUDIO_DEVICE=\"default:CARD=Headphones\"   # composite output detected: sound through the 3.5 mm jack"
     else

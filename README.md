@@ -68,7 +68,7 @@ I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (48
 
 To adjust it, start a game, open the RetroArch menu, and tweak the custom aspect ratio size and position under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
 
-Game Boy games run in **Super Game Boy** mode with the border turned off, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
+Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
 
 GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
 
@@ -78,6 +78,7 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 
 - `WRITEBACK="no"`: set to `"yes"` to write a changed save back to the cart when you quit.
 - `AUDIO_DEVICE`: `"default:CARD=Headphones"` sends sound out the Pi's 3.5 mm jack (what you want with a composite A/V cable). The installer sets this for you if it sees composite output turned on. Leave it empty to use RetroArch's default.
+- `AUDIO_DRIVER="alsa"`: what works on Pi OS Lite. If you run 240-MP on a full desktop install and get no sound, try `""` (RetroArch's default). I haven't tested that.
 - `SAVES`: where the save backups go.
 - `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
 - `GBA_SHADER="no"` turns the GBA shader off.
