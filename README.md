@@ -58,7 +58,7 @@ Other gamepads should work through RetroArch's normal controller setup, but I ha
 
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
-**8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits back to 240-MP and **Select + Heart** opens the RetroArch menu.
+**8BitDo Micro (K mode):** plays like an SNES pad. **Select + Start** quits straight back to 240-MP (no confirm) and **Select + Heart** opens the RetroArch menu.
 
 **Other gamepads:** RetroArch sets a lot of pads up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Set a quit combo too, under Settings > Input > Hotkeys. 240-MP can't stop a takeover script for you, so you need a way out. Save it with Main Menu > Configuration File > Save Current Configuration.
 
@@ -66,7 +66,10 @@ Other gamepads should work through RetroArch's normal controller setup, but I ha
 
 I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (480i). Every CRT's overscan is a little different, so treat my numbers as a starting point.
 
-To adjust it, start a game, open the RetroArch menu, and tweak the custom aspect ratio size and position under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
+To adjust it, start a game, open the RetroArch menu, and change things under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
+
+- **Game Boy:** aspect ratio "1:1 PAR (10:9 DAR)" with integer scaling, centered. Integer scaling keeps every pixel the same size.
+- **GBA:** a custom aspect ratio, 624×416 positioned at X 54, Y 96, sized to fit inside my TV's visible area.
 
 Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
 
