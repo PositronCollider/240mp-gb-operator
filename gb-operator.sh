@@ -2,7 +2,7 @@
 # GB Operator launcher for 240-MP
 # Dumps the cartridge in an Epilogue GB Operator and plays it in RetroArch (mGBA core).
 # Quit RetroArch to return to 240-MP.
-# https://github.com/Namssorg/240mp-gb-operator
+# https://github.com/positroncollider/240mp-gb-operator
 
 DATA="$HOME/.local/share/240-MP/gb-operator"
 

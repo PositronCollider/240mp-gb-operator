@@ -36,7 +36,7 @@ You don't need a BIOS file.
 All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
 
 ```
-git clone https://github.com/Namssorg/240mp-gb-operator.git
+git clone https://github.com/positroncollider/240mp-gb-operator.git
 cd 240mp-gb-operator
 ./install.sh
 ```
