@@ -103,7 +103,7 @@ Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
 - `history/`: the previous save every time it changes, just in case.
 - `cart-backups/`: a copy of the cart's save every time the script reads it.
 
-Sync mode writes to your actual cart, so keep an eye on those backups the first few times.
+I tested Pi mode with Super Mario Land 2. Sync mode writes to your actual cart and I haven't tested it on real hardware yet, so keep an eye on those backups the first few times.
 
 ## Compared to Epilogue's Playback
 
