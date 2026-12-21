@@ -99,7 +99,7 @@ I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (48
 
 To adjust it, start a game, open the RetroArch menu, and change things under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
 
-- **Game Boy:** a custom aspect ratio, 480×432 positioned at X 4, Y 48. That's exactly 3× the Game Boy screen in both directions, so every pixel is the same size. Over composite it comes out a touch narrower than a real Game Boy screen, because the Pi's composite pixels aren't quite square, but I liked the even pixels better. If you'd rather have the true shape, try a width of 540.
+- **Game Boy:** a custom aspect ratio, 480×432 with integer scaling on, X 0, Y 48. That's exactly 3× the Game Boy screen in both directions, so every pixel is the same size. With integer scaling on, RetroArch centers the picture and treats X and Y as nudges from center. Over composite it comes out a touch narrower than a real Game Boy screen, because the Pi's composite pixels aren't quite square, but I liked the even pixels better. If you'd rather have the true shape, turn integer scaling off and try a width of 540.
 - **GBA:** a custom aspect ratio, 624×416 positioned at X 54, Y 96, sized to fit inside my TV's visible area.
 
 Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
