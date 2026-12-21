@@ -40,7 +40,7 @@ cd 240mp-gb-operator
 ./install.sh
 ```
 
-**What the installer does:** it checks for RetroArch, the mGBA core and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
+**What the installer does:** it checks for RetroArch, the mGBA core and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
 
 ### 3. Turn it on in 240-MP
 
@@ -101,10 +101,12 @@ I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (48
 
 To adjust it, start a game, open the RetroArch menu, and change things under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
 
-- **Game Boy:** a custom aspect ratio, 510×432 with integer scaling on, X 0, Y 48. The height is exactly 3× the Game Boy screen. The width is a compromise: an exact 3× (480) looked too narrow next to a real Game Boy Pocket, so I settled on 510 by eye. With integer scaling on, RetroArch centers the picture and treats X and Y as nudges from center. I only tested this on one TV, so if it looks off on yours, change the width and Y in `gb.cfg` (or in the RetroArch menu while a game is running) to taste.
+- **Game Boy:** a custom aspect ratio, 510×432 at X 0, Y 48, with integer scaling off. The height is exactly 3× the Game Boy screen. The width is a compromise: an exact 3× (480) looked too narrow next to a real Game Boy Pocket, so I settled on 510 by eye. I left integer scaling off because with it on, turning on a shader in RetroArch's menu pushed my picture off the screen. I only tested this on one TV, so if it looks off on yours, change the width, X and Y in `gb.cfg` (or in the RetroArch menu while a game is running) to taste.
 - **GBA:** a custom aspect ratio, 624×416 positioned at X 54, Y 96, sized to fit inside my TV's visible area.
 
-Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt`.
+Game Boy games run as a plain **Game Boy** with mGBA's **GB Pocket** palette (neutral gray), because it looked best on my TV and keeps every game looking the same. You can change it in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt`: `mgba_gb_colors` also takes `Grayscale` and `GB Light`, and setting `mgba_gb_model` to `"Super Game Boy"` lets games that support it bring their own colors.
+
+The RetroArch menu is styled to match 240-MP: blue with a thin white border, and smoothed text so it's readable on a CRT. The colors are in `themes/240mp.cfg`.
 
 GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit (with the image-adjustment shader) and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
 

@@ -81,6 +81,7 @@ fi
   printf 'screenshot_directory = "%s"\n' "$DATA/screenshots"
   printf 'input_remapping_directory = "%s"\n' "$DATA/config/remaps"
   printf 'joypad_autoconfig_dir = "%s"\n' "$DATA/autoconfig"
+  [ -r "$DATA/themes/240mp.cfg" ] && printf 'rgui_menu_theme_preset = "%s"\n' "$DATA/themes/240mp.cfg"
   [ -n "$AUDIO_DRIVER" ] && printf 'audio_driver = "%s"\n' "$AUDIO_DRIVER"
   [ -n "$AUDIO_DEVICE" ] && printf 'audio_device = "%s"\n' "$AUDIO_DEVICE"
   [ "$EXT" = gba ] && [ -r "$DATA/gba.cfg" ] && cat "$DATA/gba.cfg"

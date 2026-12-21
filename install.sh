@@ -56,4 +56,9 @@ cp config/shaders/*.glsl "$DATA/shaders/"
 sed "s|@SHADER_DIR@|$DATA/shaders|g" config/gba.glslp.template > "$DATA/gba.glslp"
 say "GBA shader: installed"
 
+# RetroArch menu colors (240-MP blue)
+mkdir -p "$DATA/themes"
+cp config/themes/240mp.cfg "$DATA/themes/"
+say "Menu theme: installed"
+
 echo "Done. In 240-MP: Settings > Scripts > Rescan Scripts, and make sure Scripts is Enabled."
