@@ -14,7 +14,7 @@ My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to
 4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
 5. When you quit, your progress is saved on the Pi. Nothing gets written back to the cart unless you turn that on.
 
-A cart takes about 5 seconds to boot. The first time you play a game with a save, it takes about 10, because it also reads the cart's save.
+A cart takes about 5 seconds to boot. It takes about 10 when it also has to read the cart's save: the first time you play a game, and every time in sync mode (see Saves).
 
 ## What you need
 
@@ -43,7 +43,7 @@ cd 240mp-gb-operator
 
 Then in 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
 
-The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. You can run the installer again to update. It keeps your settings and picture changes.
+The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. To update later, run `git pull` in the `240mp-gb-operator` folder and then `./install.sh` again. It keeps your settings, picture changes and saves.
 
 ## Controls
 
@@ -59,11 +59,11 @@ Other gamepads should work too, but I haven't tried any. USB pads work as soon a
 
 **8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP in one press, and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
 
-**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP in one press too. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
+**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP. On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
 
 There's also an old controls file for the Micro in K (keyboard) mode in `config/controls/`, from before I switched it to D mode. I'm not using or maintaining it anymore, but it's there if you want to play with it (`./install.sh --controls 8bitdo-micro-k-mode`).
 
-**Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set it up under Settings > Input > Port 1 Controls. Start + Select should quit, since 240-MP can't stop a takeover script for you. If it doesn't, set a quit combo under Settings > Input > Hotkeys. Save it with Main Menu > Configuration File > Save Current Configuration.
+**Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set up its buttons under Settings > Input > Port 1 Controls (in some RetroArch versions it's inside a "RetroPad Binds" menu), then choose **Save Controller Profile** on that same screen so it sticks. Make sure Start + Select quits, because 240-MP can't stop a takeover script for you.
 
 ## Picture
 
@@ -76,7 +76,7 @@ To adjust it, start a game, open the RetroArch menu, and change things under Set
 
 Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
 
-GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
+GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit (with the image-adjustment shader) and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
 
 ## Settings
 
@@ -85,7 +85,7 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 - `SAVE_MODE="pi"`: where your progress lives. See Saves below.
 - `AUDIO_DEVICE`: `"default:CARD=Headphones"` sends sound out the Pi's 3.5 mm jack (what you want with a composite A/V cable). The installer sets this for you if it sees composite output turned on. Leave it empty to use RetroArch's default.
 - `AUDIO_DRIVER="alsa"`: what works on Pi OS Lite. If you run 240-MP on a full desktop install and get no sound, try `""` (RetroArch's default). I haven't tested that.
-- `SAVES`: where the save backups go.
+- `SAVES`: where your saves go.
 - `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
 - `GBA_SHADER="no"` turns the GBA shader off.
 
@@ -102,6 +102,8 @@ Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
 - `games/`: the Pi's current save for each game, named after the game.
 - `history/`: the previous save every time it changes, just in case.
 - `cart-backups/`: a copy of the cart's save every time the script reads it.
+
+In Pi mode, if you've played further on a real Game Boy and want the Pi to pick up the cart's progress, move that game's file out of `games/`. The next time you play, it starts from the cart's save again.
 
 I tested both modes with Super Mario Land 2, including checking that the save on the cart matched after a sync. Sync mode writes to your actual cart, so keep an eye on those backups the first few times.
 
@@ -125,6 +127,14 @@ What I have tested: Game Boy carts (Tetris and Super Mario Land 2) with the remo
 - "No cartridge detected": reseat the cart. If the Pi still can't see the Operator, Epilogue's [Linux setup page](https://www.epilogue.co/support/getting-started/linux-setup) has a one-line command that fixes USB access.
 - Stuck in RetroArch with no way out: SSH in and run `pkill retroarch`.
 - The screen doesn't hand back to 240-MP properly: try `tty = yes` in `user_scripts/gb-operator.txt`. That needs the udev rule from the 240-MP Scripts wiki page.
+
+## Uninstall
+
+```
+rm -r ~/.local/share/240-MP/gb-operator ~/.local/share/240-MP/user_scripts/gb-operator.sh ~/.local/share/240-MP/user_scripts/gb-operator.txt
+```
+
+That also deletes the Pi's saves, so copy `gb-operator/saves` somewhere first if you want to keep them. Then rescan scripts in 240-MP.
 
 ## Thanks
 

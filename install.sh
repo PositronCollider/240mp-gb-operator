@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the GB Operator script for 240-MP.
 # Usage: ./install.sh [--controls 8bitdo-micro-k-mode]
-# Safe to re-run: your settings.conf and any picture changes you saved are kept.
+# Safe to re-run: your settings.conf, picture changes, saves and saved controller profiles are kept.
 set -e
 cd "$(dirname "$0")"
 
@@ -49,8 +49,8 @@ if [ ! -e "$DATA/settings.conf" ]; then
 fi
 
 # Controller profiles (RetroArch's joypad autoconfig collection, MIT), so common gamepads work.
-rm -rf "$DATA/autoconfig"; mkdir -p "$DATA/autoconfig"
-cp -R config/autoconfig/udev "$DATA/autoconfig/"
+mkdir -p "$DATA/autoconfig"
+cp -R config/autoconfig/udev "$DATA/autoconfig/"   # adds/updates the bundled profiles, keeps any you saved
 say "Controller profiles: installed"
 
 # GBA shader: two public-domain libretro shaders, included in this package.
