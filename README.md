@@ -150,6 +150,10 @@ rm -r ~/.local/share/240-MP/gb-operator ~/.local/share/240-MP/user_scripts/gb-op
 
 That also deletes the Pi's saves, so copy `gb-operator/saves` somewhere first if you want to keep them. Then rescan scripts in 240-MP.
 
+## A note on how this was made
+
+Built with AI help (Claude). Tested on my own Pi, TV and controllers.
+
 ## Thanks
 
 To anthonycaccese for the incredible 240-MP, Nathan Kellenicki for Throwback, the mGBA and RetroArch folks, and Epilogue for the GB Operator.
