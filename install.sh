@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
 # Installs the GB Operator script for 240-MP.
-# Usage: ./install.sh [--controls 8bitdo-micro-k-mode]
+# Usage: ./install.sh
 # Safe to re-run: your settings.conf, picture changes, saves and saved controller profiles are kept.
 set -e
 cd "$(dirname "$0")"
-
-CONTROLS=""
-[ "$1" = "--controls" ] && CONTROLS="$2"
 
 APP_DATA="$HOME/.local/share/240-MP"
 SCRIPTS="$APP_DATA/user_scripts"
@@ -58,13 +55,5 @@ mkdir -p "$DATA/shaders"
 cp config/shaders/*.glsl "$DATA/shaders/"
 sed "s|@SHADER_DIR@|$DATA/shaders|g" config/gba.glslp.template > "$DATA/gba.glslp"
 say "GBA shader: installed"
-
-if [ -n "$CONTROLS" ]; then
-  [ -r "config/controls/$CONTROLS.cfg" ] || { say "No controls file named $CONTROLS"; exit 1; }
-  cp "config/controls/$CONTROLS.cfg" "$DATA/controls.cfg"
-  say "Controls: $CONTROLS"
-else
-  [ -e "$DATA/controls.cfg" ] && say "Controls: keeping existing controls.cfg" || say "Controls: RetroArch defaults (keyboard and auto-configured gamepads)"
-fi
 
 echo "Done. In 240-MP: Settings > Scripts > Rescan Scripts, and make sure Scripts is Enabled."

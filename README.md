@@ -73,9 +73,7 @@ Other gamepads should work too, but I haven't tried any. USB pads work as soon a
 
 **Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP here too (tested with the Xbox controller over USB). On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
 
-There's also an old controls file for the Micro in K (keyboard) mode in `config/controls/`, from before I switched it to D mode. I'm not using or maintaining it anymore, but it's there if you want to play with it (`./install.sh --controls 8bitdo-micro-k-mode`).
-
-**Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set up its buttons under Settings > Input > Port 1 Controls (in some RetroArch versions it's inside a "RetroPad Binds" menu), then choose **Save Controller Profile** on that same screen so it sticks. Make sure Start + Select quits, because 240-MP can't stop a takeover script for you.
+**Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set up its buttons under Settings > Input > Port 1 Controls (in some RetroArch versions it's inside a "RetroPad Binds" menu), then choose **Save Controller Profile** on that same screen so it sticks. Make sure Start + Select quits, because 240-MP can't stop a takeover script for you.
 
 ## Saves
 
