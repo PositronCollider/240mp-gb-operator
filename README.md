@@ -2,6 +2,8 @@
 
 I wanted to play my actual Game Boy carts on my CRT through [240-MP](https://github.com/anthonycaccese/240-MP), so I made this. Put a cart in your [Epilogue GB Operator](https://www.epilogue.co/), pick **GB Operator** from 240-MP's main menu, and the game starts in RetroArch. Quit RetroArch and you're back in 240-MP.
 
+https://github.com/user-attachments/assets/a9953e18-d486-4e82-92ff-711b67a820b4
+
 - Plays Game Boy (and should play Game Boy Color and GBA) carts straight from the Operator, with no ROM files to manage.
 - Keeps your progress on the Pi, with an optional mode that syncs saves back to the cart.
 - Works with a keyboard or remote, and most USB or Bluetooth gamepads.
