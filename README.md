@@ -1,22 +1,21 @@
 # GB Operator for 240-MP
 
-I wanted to play my actual Game Boy carts on my CRT through [240-MP](https://github.com/anthonycaccese/240-MP), so I made this. You put a cart in your [Epilogue GB Operator](https://www.epilogue.co/), pick **GB Operator** from 240-MP's main menu, and the game starts in RetroArch. Quit RetroArch and you're back in 240-MP.
+I wanted to play my actual Game Boy carts on my CRT through [240-MP](https://github.com/anthonycaccese/240-MP), so I made this. Put a cart in your [Epilogue GB Operator](https://www.epilogue.co/), pick **GB Operator** from 240-MP's main menu, and the game starts in RetroArch. Quit RetroArch and you're back in 240-MP.
+
+- Plays Game Boy (and should play Game Boy Color and GBA) carts straight from the Operator, with no ROM files to manage.
+- Keeps your progress on the Pi, with an optional mode that syncs saves back to the cart.
+- Works with a keyboard or remote, and most USB or Bluetooth gamepads.
+- Comes with picture settings tuned for a CRT.
 
 It's a takeover script for 240-MP's [Scripts module](https://github.com/anthonycaccese/240-MP/wiki/Module%3A-Scripts). I'm assuming you already have 240-MP running on your TV. The 240-MP wiki covers that part.
 
 My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to a Sony KV-1380R, GB Operator on USB.
 
-## How it works
+## Install
 
-1. It uses [Throwback](https://github.com/nathankellenicki/throwback) to dump the cart to a temp folder.
-2. It checks the cart header to tell Game Boy / Game Boy Color from GBA.
-3. It loads your save (see Saves below).
-4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
-5. When you quit, your progress is saved on the Pi. Nothing gets written back to the cart unless you turn that on.
+All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
 
-A cart takes about 5 seconds to boot. It takes about 10 when it also has to read the cart's save: the first time you play a game, and every time in sync mode (see Saves).
-
-## What you need
+### 1. What you need first
 
 - 240-MP on a Raspberry Pi.
 - An Epilogue GB Operator plugged into the Pi over USB.
@@ -29,11 +28,9 @@ A cart takes about 5 seconds to boot. It takes about 10 when it also has to read
   sudo apt install retroarch libretro-mgba
   ```
 
-You don't need a BIOS file.
+You don't need a BIOS file. If you skip any of these, the installer will tell you what's missing and how to get it.
 
-## Install
-
-All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
+### 2. Run the installer
 
 ```
 git clone https://github.com/positroncollider/240mp-gb-operator.git
@@ -41,9 +38,24 @@ cd 240mp-gb-operator
 ./install.sh
 ```
 
-Then in 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
+**What the installer does:** it checks for RetroArch, the mGBA core and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
+
+### 3. Turn it on in 240-MP
+
+In 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
 
 The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. To update later, run `git pull` in the `240mp-gb-operator` folder and then `./install.sh` again. It keeps your settings, picture changes and saves.
+
+
+## How it works
+
+1. It uses [Throwback](https://github.com/nathankellenicki/throwback) to dump the cart to a temp folder.
+2. It checks the cart header to tell Game Boy / Game Boy Color from GBA.
+3. It loads your save (see Saves below).
+4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
+5. When you quit, your progress is saved on the Pi. Nothing gets written back to the cart unless you turn that on.
+
+A cart takes about 5 seconds to boot. It takes about 10 when it also has to read the cart's save: the first time you play a game, and every time in sync mode (see Saves).
 
 ## Controls
 
@@ -64,6 +76,24 @@ Other gamepads should work too, but I haven't tried any. USB pads work as soon a
 There's also an old controls file for the Micro in K (keyboard) mode in `config/controls/`, from before I switched it to D mode. I'm not using or maintaining it anymore, but it's there if you want to play with it (`./install.sh --controls 8bitdo-micro-k-mode`).
 
 **Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig) (MIT), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set up its buttons under Settings > Input > Port 1 Controls (in some RetroArch versions it's inside a "RetroPad Binds" menu), then choose **Save Controller Profile** on that same screen so it sticks. Make sure Start + Select quits, because 240-MP can't stop a takeover script for you.
+
+## Saves
+
+There are two save modes, set with `SAVE_MODE` in `settings.conf`:
+
+**Pi mode (`"pi"`, the default).** The Pi keeps its own save for each game, and your cart is never written to. The first time you play a game, it starts from a copy of the cart's save. After that, you pick up where you left off on the Pi, and the cart keeps its own progress for when you play it on a real Game Boy.
+
+**Sync mode (`"sync"`).** Every time you play, it loads the save from the cart, and when you quit it writes your progress back to the cart. That way you can keep going on the Pi or on a Game Boy. It only writes if the new save is the same size as the cart's, so a weird save never gets written. Writing takes a few seconds after you quit, while 240-MP still shows "Running...", so wait until you're back at the menu before you pull the cart. Switching to sync mode means the cart's save wins, so any progress you only had on the Pi gets replaced (the old Pi save is kept in `history/`).
+
+Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
+
+- `games/`: the Pi's current save for each game, named after the game.
+- `history/`: the previous save every time it changes, just in case.
+- `cart-backups/`: a copy of the cart's save every time the script reads it.
+
+In Pi mode, if you've played further on a real Game Boy and want the Pi to pick up the cart's progress, move that game's file out of `games/`. The next time you play, it starts from the cart's save again.
+
+I tested both modes with Super Mario Land 2, including checking that the save on the cart matched after a sync. Sync mode writes to your actual cart, so keep an eye on those backups the first few times.
 
 ## Picture
 
@@ -88,24 +118,6 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 - `SAVES`: where your saves go.
 - `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
 - `GBA_SHADER="no"` turns the GBA shader off.
-
-## Saves
-
-There are two save modes, set with `SAVE_MODE` in `settings.conf`:
-
-**Pi mode (`"pi"`, the default).** The Pi keeps its own save for each game, and your cart is never written to. The first time you play a game, it starts from a copy of the cart's save. After that, you pick up where you left off on the Pi, and the cart keeps its own progress for when you play it on a real Game Boy.
-
-**Sync mode (`"sync"`).** Every time you play, it loads the save from the cart, and when you quit it writes your progress back to the cart. That way you can keep going on the Pi or on a Game Boy. It only writes if the new save is the same size as the cart's, so a weird save never gets written. Writing takes a few seconds after you quit, while 240-MP still shows "Running...", so wait until you're back at the menu before you pull the cart. Switching to sync mode means the cart's save wins, so any progress you only had on the Pi gets replaced (the old Pi save is kept in `history/`).
-
-Where things go, in `~/.local/share/240-MP/gb-operator/saves/`:
-
-- `games/`: the Pi's current save for each game, named after the game.
-- `history/`: the previous save every time it changes, just in case.
-- `cart-backups/`: a copy of the cart's save every time the script reads it.
-
-In Pi mode, if you've played further on a real Game Boy and want the Pi to pick up the cart's progress, move that game's file out of `games/`. The next time you play, it starts from the cart's save again.
-
-I tested both modes with Super Mario Land 2, including checking that the save on the cart matched after a sync. Sync mode writes to your actual cart, so keep an eye on those backups the first few times.
 
 ## Compared to Epilogue's Playback
 
