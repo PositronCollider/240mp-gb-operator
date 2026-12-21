@@ -63,7 +63,7 @@ I've tested with:
 
 - An [Air Mouse Remote MX3 Pro](https://www.amazon.com/dp/B0FGJ9YFH9) (the 2.4 GHz kind with a USB dongle), using its keyboard.
 - An [8BitDo Micro](https://www.8bitdo.com/micro/) in D (gamepad) mode over Bluetooth.
-- An Xbox Wireless Controller plugged in with a USB cable.
+- An Xbox Wireless Controller plugged directly into the Pi with a USB cable.
 
 Other gamepads should work too, but I haven't tried any. USB pads work as soon as you plug them in. Bluetooth pads need to be paired with the Pi once first (with `bluetoothctl`).
 
