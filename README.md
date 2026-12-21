@@ -73,7 +73,7 @@ Other gamepads should work too, but I haven't tried any. USB pads work as soon a
 
 **8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP in one press, and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
 
-**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP here too (tested with the Xbox controller over USB). On the Xbox controller, the Xbox button opens the RetroArch menu. Heads up that Xbox pads have A and B swapped compared to Nintendo, so the buttons won't be where your thumb expects.
+**Xbox controller (and most gamepads):** **Start + Select** quits back to 240-MP here too (tested with the Xbox controller over USB). On the Xbox controller, the Xbox button opens the RetroArch menu.
 
 **Other gamepads:** the package includes RetroArch's [controller profiles](https://github.com/libretro/retroarch-joypad-autoconfig), so a lot of pads are set up automatically. If yours doesn't respond, open the RetroArch menu (F1 on a keyboard) and set up its buttons under Settings > Input > Port 1 Controls (in some RetroArch versions it's inside a "RetroPad Binds" menu), then choose **Save Controller Profile** on that same screen so it sticks. Make sure Start + Select quits, because 240-MP can't stop a takeover script for you.
 
@@ -101,10 +101,10 @@ I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (48
 
 To adjust it, start a game, open the RetroArch menu, and change things under Settings > Video > Scaling. When you like it, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
 
-- **Game Boy:** a custom aspect ratio, 510×432 with integer scaling on, X 0, Y 48. The height is exactly 3× the Game Boy screen. The width is a compromise: an exact 3× (480) looked too narrow next to a real Game Boy Pocket, and 540 looked too wide, so I settled on 510 by eye. With integer scaling on, RetroArch centers the picture and treats X and Y as nudges from center. I only tested this on one TV, so if it looks off on yours, change the width and Y in `gb.cfg` (or in the RetroArch menu while a game is running) to taste.
+- **Game Boy:** a custom aspect ratio, 510×432 with integer scaling on, X 0, Y 48. The height is exactly 3× the Game Boy screen. The width is a compromise: an exact 3× (480) looked too narrow next to a real Game Boy Pocket, so I settled on 510 by eye. With integer scaling on, RetroArch centers the picture and treats X and Y as nudges from center. I only tested this on one TV, so if it looks off on yours, change the width and Y in `gb.cfg` (or in the RetroArch menu while a game is running) to taste.
 - **GBA:** a custom aspect ratio, 624×416 positioned at X 54, Y 96, sized to fit inside my TV's visible area.
 
-Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt` (for example `"Autodetect"`).
+Game Boy games run in **Super Game Boy** mode with the border off and the classic green DMG colors, because that's what looked best to me on my TV. You can change it with `mgba_gb_model` in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt`.
 
 GBA games needed a little more help. They looked rough on my TV, so I added a light shader that keeps the picture sharp (sharp-bilinear). GBA games were also made extra bright and colorful because the original GBA screen had no backlight, so they can look washed out on a TV. To tone that down, I turned the brightness down a bit (with the image-adjustment shader) and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
 
@@ -129,7 +129,7 @@ Epilogue recently released an [Operator SDK](https://www.epilogue.co/developers)
 
 - **Game Boy Camera:** I tested this one. The cart boots, but the camera view is just black, because there's no camera sensor in a ROM dump. Use Playback if you want the live camera.
 - **Clock carts** (Pokémon Gold/Silver/Crystal and similar): the clock won't track the cart, for the same reason. Not tested.
-- **Game Boy Color and GBA carts:** not tested through the Operator yet, since I don't have any. The GBA picture settings were tuned with ROM files in RetroArch.
+- **Game Boy Color and GBA carts:** not tested through the Operator yet, since I didn't have one on hand. The GBA picture settings were tuned with a ROM file in RetroArch.
 - **Rumble carts:** not tested.
 - **HDMI:** not tested, I only run composite.
 
@@ -152,7 +152,7 @@ That also deletes the Pi's saves, so copy `gb-operator/saves` somewhere first if
 
 ## Thanks
 
-To anthonycaccese for 240-MP, Nathan Kellenicki for Throwback, the mGBA and RetroArch folks, and Epilogue for the GB Operator.
+To anthonycaccese for the incredible 240-MP, Nathan Kellenicki for Throwback, the mGBA and RetroArch folks, and Epilogue for the GB Operator.
 
 ## License
 
