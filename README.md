@@ -125,7 +125,7 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 
 Playback also copies the game off the cart and runs it in mGBA, but it keeps the cart connected while you play, so things like real-time clocks and the Game Boy Camera actually work. This script only plays the dumped copy. Normal games play the same, but carts with extra hardware won't fully work.
 
-Epilogue recently released an [Operator SDK](https://www.epilogue.co/developers), but it needs Operator firmware 10.1.0, which is still rolling out as of December 2026. Once I have it, I'm hoping to dig into whether it can get things like the Game Boy Camera and clock carts working here too.
+Epilogue also released an [Operator SDK](https://www.epilogue.co/developers) (it needs Operator firmware 10.1.0 or newer). I tried it on my Pi and it can read the Game Boy Camera sensor, but that isn't hooked up to the emulated game, so this script still can't do the live camera. I haven't tried clock carts. For now, use Playback for those.
 
 ## Known limits
 
