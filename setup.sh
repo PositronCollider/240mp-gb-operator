@@ -100,3 +100,5 @@ step "Setting up GB Operator"
 echo
 echo "Using a Bluetooth controller? Pair it once with bluetoothctl (steps are in the README under Controls)."
 echo "USB controllers and keyboards work right away."
+echo
+echo "All set. Put a cart in the Operator, pick GB Operator in 240-MP, and have fun!"
