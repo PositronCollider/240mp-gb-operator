@@ -21,16 +21,19 @@ All the commands in this README run on the Pi. Since 240-MP takes over the scree
 
 ### Quick install (easiest, if 240-MP is already set up)
 
-If 240-MP is already running on your Pi, this is the easiest way. It installs everything below that's missing and sets the script up:
+> [!TIP]
+> **Recommended.** If 240-MP is already running on your Pi, this installs everything below that's missing and sets the script up:
+>
+> ```
+> sudo apt install -y git
+> git clone https://github.com/positroncollider/240mp-gb-operator.git
+> cd 240mp-gb-operator
+> ./setup.sh
+> ```
+>
+> It lists what it's about to install and asks first (add `--yes` to skip the question, `--dry-run` to only see the list, or `--no-gambatte` to skip building the Gambatte core). Re-running it is safe.
 
-```
-sudo apt install -y git
-git clone https://github.com/positroncollider/240mp-gb-operator.git
-cd 240mp-gb-operator
-./setup.sh
-```
-
-It lists what it's about to install and asks first (add `--yes` to skip the question, `--dry-run` to only see the list, or `--no-gambatte` to skip building the Gambatte core). Re-running it is safe. If you'd rather do each step yourself, the steps below do the same thing.
+Prefer to do each step yourself, or not on a system with `apt`? Open **Manual install** further down (click its arrow to expand it).
 
 **What the installer does** (`install.sh`, which `setup.sh` runs for you): it checks for RetroArch, the mGBA core, the Gambatte core (optional) and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA, Gambatte or Throwback for you (`setup.sh` does that), or pair Bluetooth controllers.
 
@@ -41,7 +44,7 @@ In 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts
 The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. To update later, run `git pull` in the `240mp-gb-operator` folder and then `./install.sh` again. It keeps your settings, picture changes and saves.
 
 <details>
-<summary><b>Manual install (step by step)</b></summary>
+<summary><b>▶ Manual install (click to expand)</b></summary>
 
 Use this if you'd rather run each step yourself, or you're not on a system with `apt`. It does the same thing as the quick install.
 
