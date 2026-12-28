@@ -16,6 +16,10 @@ for a in "$@"; do case "$a" in
 esac; done
 
 say() { printf '  %s\n' "$1"; }
+LOGF="$HOME/gb-operator-setup.log"
+STEP=0; STEPS=1
+step() { STEP=$((STEP+1)); printf '\n[%s/%s] %s\n' "$STEP" "$STEPS" "$1"; }
+failed() { echo; echo "  That step failed. The last lines of the log:"; tail -n 15 "$LOGF" | sed 's/^/    /'; echo "  Full log: $LOGF"; exit 1; }
 run() { if [ "$DRY" = 1 ]; then printf '  [dry run] %s\n' "$*"; else "$@"; fi; }
 have_core() { for c in /usr/lib/*/libretro/$1_libretro.so /usr/lib/libretro/$1_libretro.so "$HOME/.config/retroarch/cores/$1_libretro.so"; do [ -r "$c" ] && return 0; done; return 1; }
 find_throwback() { command -v throwback >/dev/null 2>&1 || [ -x "$HOME/.local/bin/throwback" ] || [ -x "$HOME/.throwback/throwback" ]; }
@@ -42,11 +46,23 @@ if [ ${#APT[@]} -eq 0 ] && [ $NEED_TB = 0 ] && [ $NEED_GAM = 0 ]; then say "Ever
   fi
 fi
 
-[ ${#APT[@]} -gt 0 ] && { run sudo apt-get update; run sudo apt-get install -y "${APT[@]}"; }
+: > "$LOGF" 2>/dev/null || true
+[ ${#APT[@]} -gt 0 ] && STEPS=$((STEPS+1)); [ $NEED_TB = 1 ] && STEPS=$((STEPS+1)); [ $NEED_GAM = 1 ] && STEPS=$((STEPS+1))
+if [ ${#APT[@]} -gt 0 ]; then
+  step "Installing ${APT[*]}"
+  if [ "$DRY" = 1 ]; then say "[dry run] sudo apt-get install -y ${APT[*]}"; else
+    sudo -v || exit 1
+    say "Downloading and installing (this can take a few minutes)..."
+    { sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${APT[@]}"; } >> "$LOGF" 2>&1 || failed
+    say "Done."
+  fi
+fi
 
 if [ $NEED_TB = 1 ]; then
+  step "Installing Throwback"
   if [ "$DRY" = 1 ]; then say "[dry run] install Throwback with its official install script"; else
-    curl -fsSL https://raw.githubusercontent.com/nathankellenicki/throwback/main/scripts/install.sh | sh
+    { curl -fsSL https://raw.githubusercontent.com/nathankellenicki/throwback/main/scripts/install.sh | sh; } >> "$LOGF" 2>&1 || failed
+    say "Done."
   fi
 fi
 
@@ -56,18 +72,29 @@ if [ $NEED_GAM = 1 ]; then
   DEST=""
   for c in /usr/lib/*/libretro/mgba_libretro.so /usr/lib/libretro/mgba_libretro.so; do [ -r "$c" ] && DEST="$(dirname "$c")" && break; done
   [ -n "$DEST" ] || DEST="/usr/lib/$(gcc -dumpmachine 2>/dev/null)/libretro"
+  step "Building the Gambatte core (a few minutes on a Pi 4)"
   if [ "$DRY" = 1 ]; then say "[dry run] build gambatte-libretro and copy gambatte_libretro.so to $DEST/"; else
     B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT
-    git clone --depth 1 https://github.com/libretro/gambatte-libretro "$B/g"
-    make -C "$B/g" -f Makefile.libretro -j"$(nproc)"
-    sudo mkdir -p "$DEST"; sudo cp "$B/g/gambatte_libretro.so" "$DEST/"
+    say "Downloading the source..."
+    git clone -q --depth 1 https://github.com/libretro/gambatte-libretro "$B/g" >> "$LOGF" 2>&1 || failed
+    TOTAL="$(make -C "$B/g" -f Makefile.libretro -n 2>/dev/null | grep -c -- ' -c ')"; [ "$TOTAL" -gt 0 ] || TOTAL=1
+    n=0
+    { make -C "$B/g" -f Makefile.libretro -j"$(nproc)" 2>&1; echo "MAKE_STATUS $?"; } | while IFS= read -r line; do
+      echo "$line" >> "$LOGF"
+      case "$line" in *" -c "*) n=$((n+1)); [ $n -gt $TOTAL ] && n=$TOTAL;; "MAKE_STATUS "*) echo "${line#MAKE_STATUS }" > "$B/status";; esac
+      pct=$((n*100/TOTAL)); bar=$((pct/5))
+      printf '\r  Building [%-20s] %3s%%' "$(printf '%*s' "$bar" '' | tr ' ' '#')" "$pct"
+    done
+    echo
+    [ "$(cat "$B/status" 2>/dev/null)" = 0 ] && [ -r "$B/g/gambatte_libretro.so" ] || failed
+    sudo mkdir -p "$DEST" && sudo cp "$B/g/gambatte_libretro.so" "$DEST/" || failed
     say "Gambatte core installed in $DEST"
   fi
 fi
 
 echo
 if [ "$DRY" = 1 ]; then echo "Dry run finished. Nothing was changed."; exit 0; fi
-echo "Running the installer..."
+step "Setting up GB Operator"
 ./install.sh
 
 echo
