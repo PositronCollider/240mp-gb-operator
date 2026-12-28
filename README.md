@@ -146,7 +146,7 @@ I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (48
 
 Some built-in palettes aren't pretty, and Auto won't always pick the one you'd like. There's no per-game override yet.
 
-**Menu.** The RetroArch menu is styled to match 240-MP: blue with a thin white border and smoothed text. The colors are in `themes/240mp.cfg`. If the menu sits idle for 5 minutes, the screen goes black to protect your CRT (`menu_screensaver_timeout` in `retroarch.cfg`). That only works while the menu is open, so open it (F1 or your pad's menu button) if you walk away from a game.
+**Menu.** The RetroArch menu is styled to match 240-MP: blue with a thin white border and smoothed text. The colors are in `themes/240mp.cfg`. If the menu sits idle for 90 seconds, the screen goes black to protect your CRT (`menu_screensaver_timeout` in `retroarch.cfg`). That only works while the menu is open, so open it (F1 or your pad's menu button) if you walk away from a game.
 
 **GBA.** GBA games looked rough on my TV, so I added a light sharp-bilinear shader. The original GBA screen had no backlight, so games are extra bright and colorful and can look washed out on a TV. I turned the brightness down a bit with an image-adjustment shader and turned on mGBA's GBA color correction. Both shaders are from libretro's [glsl-shaders](https://github.com/libretro/glsl-shaders) (public domain) and are included here.
 
