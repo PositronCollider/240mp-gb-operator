@@ -67,3 +67,7 @@ echo
 if [ "$DRY" = 1 ]; then echo "Dry run finished. Nothing was changed."; exit 0; fi
 echo "Running the installer..."
 ./install.sh
+
+echo
+echo "Using a Bluetooth controller? Pair it once with bluetoothctl (steps are in the README under Controls)."
+echo "USB controllers and keyboards work right away."

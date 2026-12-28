@@ -100,6 +100,21 @@ I've tested with:
 
 Other gamepads should work too, but I haven't tried any. USB pads work as soon as you plug them in. Bluetooth pads need to be paired with the Pi once first (with `bluetoothctl`).
 
+### Pairing a Bluetooth controller
+
+You only do this once per controller. These are the standard `bluetoothctl` steps (not specific to this script). SSH into the Pi and:
+
+1. Put the controller in pairing mode (see its manual; on the 8BitDo Micro, set the switch to **D** first).
+2. Start the tool: `bluetoothctl`
+3. At its prompt, type these one at a time: `power on`, then `agent on`, then `default-agent`, then `scan on`.
+4. Wait for your controller to show up in the list, and copy its address (six pairs of letters and numbers, like `E4:17:D8:C2:0B:0E`).
+5. Type `pair ADDRESS`, then `trust ADDRESS`, then `connect ADDRESS` (using your controller's address). `trust` is what lets it reconnect by itself after a reboot.
+6. Type `exit`.
+
+If `connect` fails, make sure the controller is still powered on and in pairing mode, then run it again. If it keeps failing, type `remove ADDRESS` and start over from `scan on`. If `bluetoothctl` can't find a Bluetooth adapter at all, try `sudo systemctl enable --now bluetooth` first.
+
+I haven't tested this on controllers other than my 8BitDo Micro.
+
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
 **8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP in one press, and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
