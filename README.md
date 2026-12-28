@@ -32,7 +32,20 @@ cd 240mp-gb-operator
 
 It lists what it's about to install and asks first (add `--yes` to skip the question, `--dry-run` to only see the list, or `--no-gambatte` to skip building the Gambatte core). Re-running it is safe. If you'd rather do each step yourself, the steps below do the same thing.
 
-### 1. What you need first
+**What the installer does** (`install.sh`, which `setup.sh` runs for you): it checks for RetroArch, the mGBA core, the Gambatte core (optional) and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA, Gambatte or Throwback for you (`setup.sh` does that), or pair Bluetooth controllers.
+
+### Turn it on in 240-MP
+
+In 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
+
+The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. To update later, run `git pull` in the `240mp-gb-operator` folder and then `./install.sh` again. It keeps your settings, picture changes and saves.
+
+<details>
+<summary><b>Manual install (step by step)</b></summary>
+
+Use this if you'd rather run each step yourself, or you're not on a system with `apt`. It does the same thing as the quick install.
+
+#### 1. What you need first
 
 - 240-MP on a Raspberry Pi.
 - An Epilogue GB Operator plugged into the Pi over USB.
@@ -55,7 +68,7 @@ It lists what it's about to install and asks first (add `--yes` to skip the ques
 
 You don't need a BIOS file. If you skip any of these, the installer will tell you what's missing and how to get it.
 
-### 2. Run the installer
+#### 2. Run the installer
 
 ```
 git clone https://github.com/positroncollider/240mp-gb-operator.git
@@ -63,14 +76,9 @@ cd 240mp-gb-operator
 ./install.sh
 ```
 
-**What the installer does:** it checks for RetroArch, the mGBA core, the Gambatte core (optional) and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
+Then turn it on in 240-MP (see above).
 
-### 3. Turn it on in 240-MP
-
-In 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
-
-The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (settings, picture settings, saves, log) goes in `~/.local/share/240-MP/gb-operator/`. To update later, run `git pull` in the `240mp-gb-operator` folder and then `./install.sh` again. It keeps your settings, picture changes and saves.
-
+</details>
 
 ## How it works
 
