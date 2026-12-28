@@ -11,15 +11,17 @@ https://github.com/user-attachments/assets/a9953e18-d486-4e82-92ff-711b67a820b4
 
 It's a takeover script for 240-MP's [Scripts module](https://github.com/anthonycaccese/240-MP/wiki/Module%3A-Scripts). I'm assuming you already have 240-MP running on your TV. The 240-MP wiki covers that part.
 
+**Already have 240-MP set up?** Jump to [Quick install](#quick-install-easiest-if-240-mp-is-already-set-up). It's three commands and installs everything this needs.
+
 My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to a Sony KV-1380R, GB Operator on USB.
 
 ## Install
 
 All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
 
-### Quick install
+### Quick install (easiest, if 240-MP is already set up)
 
-If 240-MP is already running on your Pi, this installs everything below that's missing and sets the script up:
+If 240-MP is already running on your Pi, this is the easiest way. It installs everything below that's missing and sets the script up:
 
 ```
 sudo apt install -y git
