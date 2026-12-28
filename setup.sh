@@ -52,8 +52,10 @@ fi
 
 if [ $NEED_GAM = 1 ]; then
   # Debian's libretro-gambatte package is an old 2016 snapshot, so build the current core.
-  MULTI="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || true)"
-  DEST="/usr/lib/${MULTI:+$MULTI/}libretro"
+  # Put it next to the mGBA core, where RetroArch looks for cores.
+  DEST=""
+  for c in /usr/lib/*/libretro/mgba_libretro.so /usr/lib/libretro/mgba_libretro.so; do [ -r "$c" ] && DEST="$(dirname "$c")" && break; done
+  [ -n "$DEST" ] || DEST="/usr/lib/$(gcc -dumpmachine 2>/dev/null)/libretro"
   if [ "$DRY" = 1 ]; then say "[dry run] build gambatte-libretro and copy gambatte_libretro.so to $DEST/"; else
     B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT
     git clone --depth 1 https://github.com/libretro/gambatte-libretro "$B/g"
