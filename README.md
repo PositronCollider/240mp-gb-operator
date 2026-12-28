@@ -31,14 +31,14 @@ Everything here runs on the Pi. 240-MP takes over the screen, so the easiest way
 > ./setup.sh
 > ```
 >
-> It shows what it's going to install and asks first (`--yes` skips the question, `--dry-run` just shows the list). Safe to re-run.
+> It shows what it's going to install and asks first (`--dry-run` just shows the list). Safe to re-run.
 
 Then in 240-MP, go to **Settings > Scripts > Rescan Scripts** and make sure **Scripts > Enabled** is on. **GB Operator** should show up on the main menu.
 
 The script lives in `~/.local/share/240-MP/user_scripts/` and everything else (settings, saves, log) is in `~/.local/share/240-MP/gb-operator/`. To update, run `git pull` in the repo folder and `./setup.sh` again (it only installs what's missing). Your settings and saves are kept.
 
 <details>
-<summary><b>▶ Manual install (click to expand)</b></summary>
+<summary><b>Manual install (click to expand)</b></summary>
 
 For doing it yourself, or if you're not on a system with `apt`. You need:
 
