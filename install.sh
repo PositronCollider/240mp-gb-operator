@@ -2,7 +2,7 @@
 # Installs the GB Operator script for 240-MP.
 # Usage: ./install.sh [--gb-core=gambatte|mgba]
 #   Chooses the emulator for Game Boy / Game Boy Color games (GBA always uses mGBA).
-#   Without the flag, you are asked if the Gambatte core is installed. Change it later with GB_EMULATOR in settings.conf.
+#   Without the flag, Gambatte is used if its core is found (you are asked first when run at a terminal). Change it later with GB_EMULATOR in settings.conf.
 # Safe to re-run: your settings.conf, picture changes, saves and saved controller profiles are kept.
 set -e
 cd "$(dirname "$0")"
@@ -29,9 +29,12 @@ done
 if [ -n "$GBC" ]; then say "Gambatte core (optional): $GBC"; else say "Gambatte core (optional): not found  ->  sudo apt install libretro-gambatte"; fi
 if [ -z "$GBCHOICE" ]; then
   GBCHOICE=mgba
-  if [ -n "$GBC" ] && [ -t 0 ]; then
-    printf '  Use Gambatte for Game Boy / Color games? It colorizes many games automatically. [Y/n] '
-    read -r ans; GBCHOICE_SET=1; case "$ans" in n|N|no|NO) ;; *) GBCHOICE=gambatte;; esac
+  if [ -n "$GBC" ]; then
+    GBCHOICE=gambatte
+    if [ -t 0 ]; then
+      printf '  Use Gambatte for Game Boy / Color games? It colorizes many games automatically. [Y/n] '
+      read -r ans; GBCHOICE_SET=1; case "$ans" in n|N|no|NO) GBCHOICE=mgba;; esac
+    fi
   fi
 fi
 if [ "$GBCHOICE" = gambatte ] && [ -z "$GBC" ]; then say "Gambatte was requested but its core is not installed  ->  sudo apt install libretro-gambatte"; ok=0; fi

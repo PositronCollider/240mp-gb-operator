@@ -29,6 +29,14 @@ All the commands in this README run on the Pi. Since 240-MP takes over the scree
   ```
   sudo apt install retroarch libretro-mgba
   ```
+- The Gambatte core, which this script uses for Game Boy and Game Boy Color games (mGBA still handles GBA). Raspberry Pi OS's `libretro-gambatte` package is an old 2016 snapshot, so I build the current one. It takes a few minutes on a Pi 4:
+  ```
+  sudo apt install build-essential git
+  git clone --depth 1 https://github.com/libretro/gambatte-libretro ~/gambatte-libretro
+  cd ~/gambatte-libretro && make -f Makefile.libretro -j4
+  sudo cp gambatte_libretro.so /usr/lib/aarch64-linux-gnu/libretro/
+  ```
+  Gambatte is optional. Without it, Game Boy games run on mGBA instead. I built it this way on my Pi 4. The last command copies it to the folder where Raspberry Pi OS keeps its cores.
 
 You don't need a BIOS file. If you skip any of these, the installer will tell you what's missing and how to get it.
 
@@ -40,7 +48,7 @@ cd 240mp-gb-operator
 ./install.sh
 ```
 
-**What the installer does:** it checks for RetroArch, the mGBA core and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
+**What the installer does:** it checks for RetroArch, the mGBA core, the Gambatte core (optional) and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA or Throwback for you, or pair Bluetooth controllers.
 
 ### 3. Turn it on in 240-MP
 
@@ -54,7 +62,7 @@ The script goes in `~/.local/share/240-MP/user_scripts/`, and everything else (s
 1. It uses [Throwback](https://github.com/nathankellenicki/throwback) to dump the cart to a temp folder.
 2. It checks the cart header to tell Game Boy / Game Boy Color from GBA.
 3. It loads your save (see Saves below).
-4. It starts RetroArch with the mGBA core, using its own settings so your normal RetroArch setup (if installed) isn't touched.
+4. It starts RetroArch with Gambatte for Game Boy and Game Boy Color games (or mGBA for GBA, and as a fallback), using its own settings so your normal RetroArch setup (if installed) isn't touched.
 5. When you quit, your progress is saved on the Pi. Nothing gets written back to the cart unless you turn that on.
 
 A cart takes about 5 seconds to boot. It takes about 10 when it also has to read the cart's save: the first time you play a game, and every time in sync mode (see Saves).
@@ -104,7 +112,13 @@ To adjust it, start a game, open the RetroArch menu, and change things under Set
 - **Game Boy:** a custom aspect ratio, 512×432 at X 0, Y 48, with integer scaling off. The height is exactly 3× the Game Boy screen. The width is a compromise: an exact 3× (480) looked too narrow next to a real Game Boy Pocket, so I settled on 512 by eye. I left integer scaling off because with it on, turning on a shader in RetroArch's menu pushed my picture off the screen. I only tested this on one TV, so if it looks off on yours, change the width, X and Y in `gb.cfg` (or in the RetroArch menu while a game is running) to taste.
 - **GBA:** a custom aspect ratio, 624×416 positioned at X 54, Y 96, sized to fit inside my TV's visible area.
 
-Game Boy games run as a plain **Game Boy** with mGBA's **GB Pocket** palette (neutral gray), because it looked best on my TV and keeps every game looking the same. You can change it in `~/.local/share/240-MP/gb-operator/config/mGBA/mGBA.opt`: `mgba_gb_colors` also takes `Grayscale` and `GB Light`, and setting `mgba_gb_model` to `"Super Game Boy"` lets games that support it bring their own colors.
+Game Boy and Game Boy Color games run in **Gambatte** with its **Auto** colorization: games that have a built-in palette (Game Boy Color or Super Game Boy) get it, and the rest use the neutral **GB - Pocket** palette. I also turned on Gambatte's color correction (Color Correction, accurate mode, frontlight position below screen), which looked best on my CRT. All of this is in `~/.local/share/240-MP/gb-operator/config/Gambatte/Gambatte.opt`:
+
+- To turn the colors off and keep everything on the Pocket palette, set `gambatte_gb_colorization = "disabled"` and pick the palette with `gambatte_gb_internal_palette`.
+- To force one kind of palette, use `"GBC"` or `"SGB"` instead of `"auto"`.
+- To get mGBA back for Game Boy games, set `GB_EMULATOR="mgba"` in `settings.conf` (see Settings). mGBA's palette options live in `config/mGBA/mGBA.opt`.
+
+Some games' built-in palettes aren't pretty, and Auto sometimes picks a palette you'd rather not have. There's no per-game override yet.
 
 The RetroArch menu is styled to match 240-MP: blue with a thin white border, and smoothed text so it's readable on a CRT. The colors are in `themes/240mp.cfg`.
 
@@ -118,16 +132,13 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 - `AUDIO_DEVICE`: `"default:CARD=Headphones"` sends sound out the Pi's 3.5 mm jack (what you want with a composite A/V cable). The installer sets this for you if it sees composite output turned on. Leave it empty to use RetroArch's default.
 - `AUDIO_DRIVER="alsa"`: what works on Pi OS Lite. If you run 240-MP on a full desktop install and get no sound, try `""` (RetroArch's default). I haven't tested that.
 - `SAVES`: where your saves go.
-- `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
+- `GB_EMULATOR`: `"gambatte"` or `"mgba"`, the emulator for Game Boy and Game Boy Color games. The installer sets it (Gambatte if it finds the core). GBA always uses mGBA. If the Gambatte core is missing, the script uses mGBA.
+- `THROWBACK`, `CORE` and `GB_CORE`: paths, only if yours are somewhere unusual. They're found automatically.
 - `GBA_SHADER="no"` turns the GBA shader off.
-
-## Game Boy emulator (experimental branch)
-
-This branch can use the Gambatte core for Game Boy and Game Boy Color games (GBA still uses mGBA). Gambatte picks a color palette for many games on its own. Install it with `sudo apt install libretro-gambatte`, then run `./install.sh` and answer the question, or run `./install.sh --gb-core=gambatte` (or `--gb-core=mgba`). You can change it later with `GB_EMULATOR` in `settings.conf`. If the Gambatte core is missing, the script falls back to mGBA.
 
 ## Compared to Epilogue's Playback
 
-Playback also copies the game off the cart and runs it in mGBA, but it keeps the cart connected while you play, so things like real-time clocks and the Game Boy Camera actually work. This script only plays the dumped copy. Normal games play the same, but carts with extra hardware won't fully work.
+Playback also copies the game off the cart and runs it in an emulator, but it keeps the cart connected while you play, so things like real-time clocks and the Game Boy Camera actually work. This script only plays the dumped copy. Normal games play the same, but carts with extra hardware won't fully work.
 
 Epilogue also released an [Operator SDK](https://www.epilogue.co/developers) (it needs Operator firmware 10.1.0 or newer). I tried it on my Pi and it can read the Game Boy Camera sensor, but that isn't hooked up to the emulated game, so this script still can't do the live camera. I haven't tried clock carts. For now, use Playback for those.
 
