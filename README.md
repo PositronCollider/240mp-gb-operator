@@ -31,7 +31,7 @@ All the commands in this README run on the Pi. Since 240-MP takes over the scree
 > ./setup.sh
 > ```
 >
-> It lists what it's about to install and asks first (add `--yes` to skip the question, `--dry-run` to only see the list, or `--no-gambatte` to skip building the Gambatte core). Re-running it is safe.
+> It lists what it's about to install and asks first (add `--yes` to skip the question, or `--dry-run` to only see the list). Re-running it is safe.
 
 Prefer to do each step yourself, or not on a system with `apt`? Open **Manual install** further down (click its arrow to expand it).
 
