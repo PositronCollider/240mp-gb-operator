@@ -1,0 +1,5 @@
+gambatte_gb_colorization = "auto"
+gambatte_gb_internal_palette = "GB - Pocket"
+gambatte_gbc_color_correction = "GBC only"
+gambatte_gb_hwmode = "Auto"
+gambatte_gb_bootloader = "disabled"

@@ -121,6 +121,10 @@ These live in `~/.local/share/240-MP/gb-operator/settings.conf`:
 - `THROWBACK` and `CORE`: paths, only if yours are somewhere unusual. They're found automatically.
 - `GBA_SHADER="no"` turns the GBA shader off.
 
+## Game Boy emulator (experimental branch)
+
+This branch can use the Gambatte core for Game Boy and Game Boy Color games (GBA still uses mGBA). Gambatte picks a color palette for many games on its own. Install it with `sudo apt install libretro-gambatte`, then run `./install.sh` and answer the question, or run `./install.sh --gb-core=gambatte` (or `--gb-core=mgba`). You can change it later with `GB_EMULATOR` in `settings.conf`. If the Gambatte core is missing, the script falls back to mGBA.
+
 ## Compared to Epilogue's Playback
 
 Playback also copies the game off the cart and runs it in mGBA, but it keeps the cart connected while you play, so things like real-time clocks and the Game Boy Camera actually work. This script only plays the dumped copy. Normal games play the same, but carts with extra hardware won't fully work.

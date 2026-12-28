@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GB Operator launcher for 240-MP
-# Dumps the cartridge in an Epilogue GB Operator and plays it in RetroArch (mGBA core).
+# Dumps the cartridge in an Epilogue GB Operator and plays it in RetroArch (mGBA for GBA, mGBA or Gambatte for Game Boy / Color).
 # Quit RetroArch to return to 240-MP.
 # https://github.com/positroncollider/240mp-gb-operator
 
@@ -14,6 +14,8 @@ AUDIO_DRIVER="alsa"          # works on Pi OS Lite; try "" (RetroArch default) o
 AUDIO_DEVICE=""              # e.g. "default:CARD=Headphones" for the Pi's 3.5 mm jack; empty = RetroArch default
 THROWBACK=""                 # path to the throwback tool; empty = find it
 CORE=""                      # path to mgba_libretro.so; empty = find it
+GB_EMULATOR="mgba"           # core for Game Boy / Game Boy Color games: "gambatte" or "mgba" (GBA always uses mGBA)
+GB_CORE=""                   # path to gambatte_libretro.so; empty = find it
 GBA_SHADER="yes"             # use the bundled GBA shader preset if its shaders are installed
 # -----------------------------------------------------------------------------
 [ -r "$DATA/settings.conf" ] && . "$DATA/settings.conf"
@@ -34,6 +36,12 @@ if [ -z "$CORE" ]; then
   done
 fi
 [ -r "$CORE" ] || fail "mGBA core not found. Install it (sudo apt install libretro-mgba) or set CORE in settings.conf."
+if [ -z "$GB_CORE" ]; then
+  for c in /usr/lib/*/libretro/gambatte_libretro.so /usr/lib/libretro/gambatte_libretro.so \
+           "$HOME/.config/retroarch/cores/gambatte_libretro.so"; do
+    [ -r "$c" ] && GB_CORE="$c" && break
+  done
+fi
 command -v retroarch >/dev/null || fail "RetroArch not found (sudo apt install retroarch)."
 
 WORK="$(mktemp -d)"
@@ -88,12 +96,18 @@ fi
   [ "$EXT" != gba ] && [ -r "$DATA/gb.cfg" ] && cat "$DATA/gb.cfg"
 } > "$WORK/append.cfg"
 
+RUNCORE="$CORE"
+if [ "$EXT" != gba ] && [ "$GB_EMULATOR" = gambatte ]; then
+  if [ -r "$GB_CORE" ]; then RUNCORE="$GB_CORE"; else echo "Gambatte core not found, using mGBA" >> "$LOG"; fi
+fi
+echo "Core: $RUNCORE" >> "$LOG"
+
 SHADER_ARG=()
 if [ "$EXT" = gba ] && [ "$GBA_SHADER" = yes ] && [ -r "$DATA/gba.glslp" ]; then
   SHADER_ARG=(--set-shader="$DATA/gba.glslp")
 fi
 
-retroarch -f -L "$CORE" --config "$DATA/retroarch.cfg" --appendconfig "$WORK/append.cfg" \
+retroarch -f -L "$RUNCORE" --config "$DATA/retroarch.cfg" --appendconfig "$WORK/append.cfg" \
   "${SHADER_ARG[@]}" "$WORK/cart.$EXT" >> "$LOG" 2>&1
 
 # After quitting: keep the new save (and the previous one in history/).
