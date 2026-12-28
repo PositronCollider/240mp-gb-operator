@@ -179,7 +179,8 @@ What I have tested: Game Boy carts (Tetris and Super Mario Land 2) with the remo
 
 ## Troubleshooting
 
-- Something didn't work? Check `~/.local/share/240-MP/gb-operator/last-run.log`.
+- Setup didn't finish? Check `~/gb-operator-setup.log`.
+- A game didn't start? Check `~/.local/share/240-MP/gb-operator/last-run.log`.
 - "No cartridge detected": reseat the cart. If the Pi still can't see the Operator, Epilogue's [Linux setup page](https://www.epilogue.co/support/getting-started/linux-setup) has a one-line command that fixes USB access.
 - Stuck in RetroArch with no way out: SSH in and run `pkill retroarch`.
 - The screen doesn't hand back to 240-MP: try `tty = yes` in `user_scripts/gb-operator.txt`. That needs the udev rule from the 240-MP Scripts wiki page.
