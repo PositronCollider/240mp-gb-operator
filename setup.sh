@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# One-step setup for GB Operator on a Pi that already runs 240-MP.
+# Installs what's missing (RetroArch, the mGBA core, Throwback, the Gambatte core), then runs install.sh.
+# Usage: ./setup.sh [--yes] [--no-gambatte] [--dry-run]
+#   --yes          don't ask before installing
+#   --no-gambatte  skip building the Gambatte core (Game Boy games then use mGBA)
+#   --dry-run      show what would be done, change nothing
+# Safe to re-run: anything already installed is skipped.
+set -e
+cd "$(dirname "$0")"
+
+YES=0; GAMBATTE=1; DRY=0
+for a in "$@"; do case "$a" in
+  --yes|-y) YES=1;; --no-gambatte) GAMBATTE=0;; --dry-run) DRY=1;;
+  *) echo "Unknown option: $a"; exit 1;;
+esac; done
+
+say() { printf '  %s\n' "$1"; }
+run() { if [ "$DRY" = 1 ]; then printf '  [dry run] %s\n' "$*"; else "$@"; fi; }
+have_core() { for c in /usr/lib/*/libretro/$1_libretro.so /usr/lib/libretro/$1_libretro.so "$HOME/.config/retroarch/cores/$1_libretro.so"; do [ -r "$c" ] && return 0; done; return 1; }
+find_throwback() { command -v throwback >/dev/null 2>&1 || [ -x "$HOME/.local/bin/throwback" ] || [ -x "$HOME/.throwback/throwback" ]; }
+
+[ -d "$HOME/.local/share/240-MP" ] || { echo "240-MP data folder not found at $HOME/.local/share/240-MP. Run 240-MP once first."; exit 1; }
+command -v apt-get >/dev/null || { echo "This setup uses apt (Raspberry Pi OS / Debian). On another system, install the pieces listed in the README and run ./install.sh."; exit 1; }
+
+APT=(); NEED_TB=0; NEED_GAM=0
+command -v retroarch >/dev/null || APT+=(retroarch)
+have_core mgba || APT+=(libretro-mgba)
+find_throwback || NEED_TB=1
+if [ "$GAMBATTE" = 1 ] && ! have_core gambatte; then
+  NEED_GAM=1; command -v git >/dev/null || APT+=(git); command -v make >/dev/null && command -v g++ >/dev/null || APT+=(build-essential)
+fi
+
+echo "Checking what's already installed..."
+if [ ${#APT[@]} -eq 0 ] && [ $NEED_TB = 0 ] && [ $NEED_GAM = 0 ]; then say "Everything is already installed."; else
+  [ ${#APT[@]} -gt 0 ] && say "apt packages to install: ${APT[*]}"
+  [ $NEED_TB = 1 ] && say "Throwback (from github.com/nathankellenicki/throwback)"
+  [ $NEED_GAM = 1 ] && say "Gambatte core (built from source, takes a few minutes)"
+  if [ "$YES" = 0 ] && [ "$DRY" = 0 ]; then
+    printf 'Install these now? It will ask for your sudo password. [Y/n] '; read -r ans
+    case "$ans" in n|N|no|NO) echo "Cancelled."; exit 1;; esac
+  fi
+fi
+
+[ ${#APT[@]} -gt 0 ] && { run sudo apt-get update; run sudo apt-get install -y "${APT[@]}"; }
+
+if [ $NEED_TB = 1 ]; then
+  if [ "$DRY" = 1 ]; then say "[dry run] install Throwback with its official install script"; else
+    curl -fsSL https://raw.githubusercontent.com/nathankellenicki/throwback/main/scripts/install.sh | sh
+  fi
+fi
+
+if [ $NEED_GAM = 1 ]; then
+  # Debian's libretro-gambatte package is an old 2016 snapshot, so build the current core.
+  MULTI="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || true)"
+  DEST="/usr/lib/${MULTI:+$MULTI/}libretro"
+  if [ "$DRY" = 1 ]; then say "[dry run] build gambatte-libretro and copy gambatte_libretro.so to $DEST/"; else
+    B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT
+    git clone --depth 1 https://github.com/libretro/gambatte-libretro "$B/g"
+    make -C "$B/g" -f Makefile.libretro -j"$(nproc)"
+    sudo mkdir -p "$DEST"; sudo cp "$B/g/gambatte_libretro.so" "$DEST/"
+    say "Gambatte core installed in $DEST"
+  fi
+fi
+
+echo
+if [ "$DRY" = 1 ]; then echo "Dry run finished. Nothing was changed."; exit 0; fi
+echo "Running the installer..."
+./install.sh

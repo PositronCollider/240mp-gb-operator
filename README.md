@@ -17,6 +17,19 @@ My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to
 
 All the commands in this README run on the Pi. Since 240-MP takes over the screen, the easiest way is to SSH in from another computer, for example `ssh adminname@192.168.1.100` (use your own username and your Pi's name or IP address). SSH has to be turned on, which you can do when you set up the SD card in Raspberry Pi Imager.
 
+### Quick install
+
+If 240-MP is already running on your Pi, this installs everything below that's missing and sets the script up:
+
+```
+sudo apt install -y git
+git clone https://github.com/positroncollider/240mp-gb-operator.git
+cd 240mp-gb-operator
+./setup.sh
+```
+
+It lists what it's about to install and asks first (add `--yes` to skip the question, `--dry-run` to only see the list, or `--no-gambatte` to skip building the Gambatte core). Re-running it is safe. If you'd rather do each step yourself, the steps below do the same thing.
+
 ### 1. What you need first
 
 - 240-MP on a Raspberry Pi.
