@@ -72,7 +72,7 @@ if [ $NEED_GAM = 1 ]; then
   DEST=""
   for c in /usr/lib/*/libretro/mgba_libretro.so /usr/lib/libretro/mgba_libretro.so; do [ -r "$c" ] && DEST="$(dirname "$c")" && break; done
   [ -n "$DEST" ] || DEST="/usr/lib/$(gcc -dumpmachine 2>/dev/null)/libretro"
-  step "Building the Gambatte core (a few minutes on a Pi 4)"
+  step "Building the Gambatte core (this takes a few minutes)"
   if [ "$DRY" = 1 ]; then say "[dry run] build gambatte-libretro and copy gambatte_libretro.so to $DEST/"; else
     B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT
     say "Downloading the source..."
