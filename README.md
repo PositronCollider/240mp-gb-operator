@@ -35,7 +35,7 @@ All the commands in this README run on the Pi. Since 240-MP takes over the scree
 
 Prefer to do each step yourself, or not on a system with `apt`? Open **Manual install** further down (click its arrow to expand it).
 
-**What the installer does** (`install.sh`, which `setup.sh` runs for you): it checks for RetroArch, the mGBA core, the Gambatte core (optional) and Throwback, then copies the script into 240-MP's scripts folder and sets up everything else: its own RetroArch settings (separate from any RetroArch setup you already have), the picture settings, the GBA shader, the menu colors, controller profiles, the save folders, and sound out the 3.5 mm jack if you're using composite. **What it doesn't do:** install RetroArch, mGBA, Gambatte or Throwback for you (`setup.sh` does that), or pair Bluetooth controllers.
+**What it does:** `setup.sh` installs anything you're missing: RetroArch, the Game Boy emulators, and Throwback (the tool that reads your cartridge). Then it runs `install.sh`, which sets up GB Operator itself. That adds the script to 240-MP, gives it its own RetroArch settings so your normal RetroArch isn't touched, and sets up the picture for a CRT, support for common gamepads, a place for your saves, and sound out the headphone jack if you're using composite video. Neither one pairs Bluetooth controllers (see Controls below).
 
 ### Turn it on in 240-MP
 
