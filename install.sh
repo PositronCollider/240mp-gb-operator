@@ -66,11 +66,12 @@ mkdir -p "$DATA/autoconfig"
 cp -R config/autoconfig/udev "$DATA/autoconfig/"   # adds/updates the bundled profiles, keeps any you saved
 say "Controller profiles: installed"
 
-# GBA shader: two public-domain libretro shaders, included in this package.
+# Shaders: two public-domain libretro shaders, included in this package (GBA uses both, Game Boy / Color only sharp-bilinear).
 mkdir -p "$DATA/shaders"
 cp config/shaders/*.glsl "$DATA/shaders/"
 sed "s|@SHADER_DIR@|$DATA/shaders|g" config/gba.glslp.template > "$DATA/gba.glslp"
-say "GBA shader: installed"
+sed "s|@SHADER_DIR@|$DATA/shaders|g" config/gb.glslp.template > "$DATA/gb.glslp"
+say "Shaders: installed"
 
 # RetroArch menu colors (240-MP blue)
 mkdir -p "$DATA/themes"

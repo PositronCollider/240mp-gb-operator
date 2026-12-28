@@ -137,7 +137,7 @@ I tested both modes with Super Mario Land 2, including checking that the cart's 
 
 I tuned the picture by eye on my Sony KV-1380R over the Pi 4's composite out (480i). Every CRT's overscan is a little different, so treat my numbers as a starting point. To adjust, start a game, open the RetroArch menu, and change Settings > Video > Scaling. When it looks right, copy the values into `gb.cfg` (Game Boy) or `gba.cfg` (GBA) in `~/.local/share/240-MP/gb-operator/`.
 
-- **Game Boy:** custom aspect ratio, 512×432 at X 0, Y 48, integer scaling off. The height is exactly 3× the Game Boy screen. An exact 3× width (480) looked too narrow next to a real Game Boy Pocket, so I went with 512 by eye. Integer scaling is off because with it on, turning on a shader in the menu pushed my picture off the screen.
+- **Game Boy:** custom aspect ratio, 512×432 at X 0, Y 48, integer scaling off. The height is exactly 3× the Game Boy screen. An exact 3× width (480) looked too narrow next to a real Game Boy Pocket, so I went with 512 by eye. Integer scaling is off because with it on, a shader pushed my picture off the screen. A light sharp-bilinear shader slightly tunes the image for CRTs.
 - **GBA:** custom aspect ratio, 624×416 at X 54, Y 96, sized to fit my TV's visible area.
 
 **Game Boy colors.** Game Boy and Game Boy Color games run in Gambatte with **Auto** colorization. Games with a built-in palette (Game Boy Color or Super Game Boy) get it, and the rest use the neutral **GB - Pocket** palette. I also turned on Gambatte's color correction (accurate mode, frontlight position below screen), which looked best on my CRT. It's all in `~/.local/share/240-MP/gb-operator/config/Gambatte/Gambatte.opt`:
@@ -162,7 +162,7 @@ In `~/.local/share/240-MP/gb-operator/settings.conf`:
 - `AUDIO_DRIVER="alsa"`: what works on Pi OS Lite. On a full desktop install with no sound, try `""` (I haven't tested that).
 - `SAVES`: where your saves go.
 - `THROWBACK`, `CORE` and `GB_CORE`: paths, only if yours are somewhere unusual. They're found automatically.
-- `GBA_SHADER="no"`: turns the GBA shader off.
+- `GBA_SHADER="no"` / `GB_SHADER="no"`: turns the GBA or Game Boy shader off.
 
 ## Compared to Epilogue's Playback
 

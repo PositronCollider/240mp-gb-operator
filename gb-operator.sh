@@ -17,6 +17,7 @@ CORE=""                      # path to mgba_libretro.so; empty = find it
 GB_EMULATOR="mgba"           # core for Game Boy / Game Boy Color games: "gambatte" or "mgba" (GBA always uses mGBA)
 GB_CORE=""                   # path to gambatte_libretro.so; empty = find it
 GBA_SHADER="yes"             # use the bundled GBA shader preset if its shaders are installed
+GB_SHADER="yes"              # light sharp-bilinear softening for Game Boy / Color games
 # -----------------------------------------------------------------------------
 [ -r "$DATA/settings.conf" ] && . "$DATA/settings.conf"
 
@@ -105,6 +106,9 @@ echo "Core: $RUNCORE" >> "$LOG"
 SHADER_ARG=()
 if [ "$EXT" = gba ] && [ "$GBA_SHADER" = yes ] && [ -r "$DATA/gba.glslp" ]; then
   SHADER_ARG=(--set-shader="$DATA/gba.glslp")
+fi
+if [ "$EXT" != gba ] && [ "$GB_SHADER" = yes ] && [ -r "$DATA/gb.glslp" ]; then
+  SHADER_ARG=(--set-shader="$DATA/gb.glslp")
 fi
 
 retroarch -f -L "$RUNCORE" --config "$DATA/retroarch.cfg" --appendconfig "$WORK/append.cfg" \
