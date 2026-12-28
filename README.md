@@ -84,6 +84,8 @@ A cart takes about 5 seconds to boot, or about 10 when it also has to read the c
 
 ## Controls
 
+**To get back to 240-MP:** press Start + Select on a gamepad, Esc twice on a keyboard, or choose **Quit RetroArch** in the RetroArch menu.
+
 I've tested with:
 
 - An [Air Mouse Remote MX3 Pro](https://www.amazon.com/dp/B0FGJ9YFH9) (the 2.4 GHz kind with a USB dongle), using its keyboard.
