@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/a9953e18-d486-4e82-92ff-711b67a820b4
 
 It's a takeover script for 240-MP's [Scripts module](https://github.com/anthonycaccese/240-MP/wiki/Module%3A-Scripts). I'm assuming you already have 240-MP running on your TV. The 240-MP wiki covers that part.
 
-**Already have 240-MP set up?** Jump to [Quick install](#quick-install-easiest-if-240-mp-is-already-set-up). It's three commands and installs everything this needs.
+**Already have 240-MP set up?** Jump to [Quick install](#quick-install-easiest-if-240-mp-is-already-set-up). It's a few commands and installs everything this needs.
 
 My setup: Raspberry Pi 4 running Raspberry Pi OS Lite (64-bit), composite out to a Sony KV-1380R, GB Operator on USB.
 
