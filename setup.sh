@@ -41,7 +41,7 @@ if [ ${#APT[@]} -eq 0 ] && [ $NEED_TB = 0 ] && [ $NEED_GAM = 0 ]; then say "Ever
   [ $NEED_TB = 1 ] && say "Throwback (from github.com/nathankellenicki/throwback)"
   [ $NEED_GAM = 1 ] && say "Gambatte core (built from source, takes a few minutes)"
   if [ "$YES" = 0 ] && [ "$DRY" = 0 ]; then
-    printf 'Install these now? It will ask for your sudo password. [Y/n] '; read -r ans
+    printf 'Install GB Operator for 240-MP? [Y/n] '; read -r ans
     case "$ans" in n|N|no|NO) echo "Cancelled."; exit 1;; esac
   fi
 fi
