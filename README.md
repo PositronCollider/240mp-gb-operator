@@ -113,8 +113,6 @@ You only do this once per controller. These are the standard `bluetoothctl` step
 
 If `connect` fails, make sure the controller is still powered on and in pairing mode, then run it again. If it keeps failing, type `remove ADDRESS` and start over from `scan on`. If `bluetoothctl` can't find a Bluetooth adapter at all, try `sudo systemctl enable --now bluetooth` first.
 
-Controllers differ, so the exact pairing steps on yours may vary a little.
-
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
 **8BitDo Micro:** put the switch on the bottom in **D** mode and pair it over Bluetooth. **Start + Select** quits back to 240-MP in one press, and the **Heart** button opens the RetroArch menu. (The included Micro profile has a small fix so its D-pad works over Bluetooth.)
