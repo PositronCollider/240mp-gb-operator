@@ -104,7 +104,7 @@ Other gamepads should work too, but I haven't tried any. USB pads work as soon a
 
 You only do this once per controller. These are the standard `bluetoothctl` steps (not specific to this script). SSH into the Pi and:
 
-1. Put the controller in pairing mode (see its manual; on the 8BitDo Micro, set the switch to **D** first).
+1. Put the controller in pairing mode (see its manual). If it has more than one mode, make sure it's in Bluetooth mode.
 2. Start the tool: `bluetoothctl`
 3. At its prompt, type these one at a time: `power on`, then `agent on`, then `default-agent`, then `scan on`.
 4. Wait for your controller to show up in the list, and copy its address (six pairs of letters and numbers, like `E4:17:D8:C2:0B:0E`).
@@ -113,7 +113,7 @@ You only do this once per controller. These are the standard `bluetoothctl` step
 
 If `connect` fails, make sure the controller is still powered on and in pairing mode, then run it again. If it keeps failing, type `remove ADDRESS` and start over from `scan on`. If `bluetoothctl` can't find a Bluetooth adapter at all, try `sudo systemctl enable --now bluetooth` first.
 
-I haven't tested this on controllers other than my 8BitDo Micro.
+Controllers differ, so the exact pairing steps on yours may vary a little.
 
 **Keyboard (default):** RetroArch's standard keys. Arrow keys for the D-pad, X is A, Z is B, Enter is Start, Right Shift is Select, Esc quits back to 240-MP (press it twice: RetroArch asks you to confirm), and F1 opens the RetroArch menu.
 
